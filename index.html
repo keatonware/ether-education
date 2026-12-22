@@ -152,6 +152,7 @@ a.lrow:hover .t{color:var(--steel-text)}
 .chart .lab{fill:rgba(255,255,255,0.72);font-size:12px;font-family:var(--text)}
 .chart .goal{stroke:rgba(255,255,255,0.55);stroke-width:1;stroke-dasharray:4 5}
 .chart .goal-lab{fill:rgba(255,255,255,0.85)}
+.review .pre{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--rule);padding:2px 6px;border-radius:2px;margin-right:6px;white-space:nowrap}
 .chart .zone{stroke:rgba(255,255,255,0.4);stroke-width:1;stroke-dasharray:4 5}
 .chart .rng{fill:var(--steel);fill-opacity:.16;stroke:none}
 .chart .line{fill:none;stroke:var(--steel);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -165,6 +166,7 @@ a.lrow:hover .t{color:var(--steel-text)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mk{align-items:center}
 .mk .k b{display:block;font-weight:400;color:#fff;font-size:15px;margin-top:2px}
+.run-kv .k b,.history .kv .k b{display:block;font-weight:300;color:var(--ink-2);font-size:13px;margin-top:2px}
 .act{display:grid;grid-template-columns:repeat(7,30px);gap:5px}
 .ac{display:block;aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,0.06)}
 .ac.l1{background:oklch(0.86 0.035 230 / 0.3)}
@@ -464,7 +466,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
         </div>
       </div>
       <p class="ring-note" id="ring-note"></p>
-      <p class="ring-fine">Estimate only. The passing line is our best guess until students report their real NCE results.</p>
+      <p class="ring-fine">Calibrated to NBCRNA's 2025 NCE report: 3,294 first-time candidates averaged 497 (SD 42) and 90.5% passed. NBCRNA doesn't publish the cut score, so the line is inferred from those figures. It's an estimate until students report real results.</p>
     </section>
     <section class="col" aria-labelledby="weak-h">
       <h2 class="col-head" id="weak-h">Weakest Topics</h2>
@@ -620,6 +622,240 @@ const QS = [
     ans: 0,
     why: 'MAC drops about 6% per decade after 40, so an 80-year-old needs roughly a quarter less volatile agent than a 40-year-old.' }
 ];
+// Estimated difficulty of the first 15 items, on the same scale as the bank below.
+const QS_B = { q1: -0.5, q2: -0.6, q3: -0.4, q4: -0.9, q5: -0.8, q6: -1.0, q7: -1.1, q8: -0.9, q9: -0.8, q10: -1.0, q11: -1.4, q12: -0.9, q13: -1.2, q14: -0.7, q15: -0.9 };
+QS.forEach(q => { q.b = QS_B[q.id] ?? -1; });
+/* Original Ether Education items for the adaptive Practice NCE. b = estimated difficulty in logits on the NCE scale
+   (0 = the average 2025 first-time candidate, 1 = one SD). These are our estimates, not NBCRNA data. */
+const BANK = []; let _dom = 'bs', _n = 0;
+const D = d => { _dom = d; };
+const T = (topic, b, stem, opts, why) => BANK.push({ id: 'n' + (++_n), dom: _dom, topic, b, type: 'single', stem, opts, ans: 0, why });
+const M = (topic, b, stem, opts, ans, why) => BANK.push({ id: 'n' + (++_n), dom: _dom, topic, b, type: 'multi', pick: ans.length, stem, opts, ans, why });
+const K = (topic, b, stem, ans, tol, unit, why) => BANK.push({ id: 'n' + (++_n), dom: _dom, topic, b, type: 'calc', stem, ans, tol, unit, why });
+// Basic sciences. T(topic, b, stem, [correct, distractors...], why); M(... , ans[], why); K(topic, b, stem, ans, tol, unit, why)
+D('bs');
+T("Airway anatomy", -2.0, "Which nerve provides sensory innervation to the laryngeal mucosa above the vocal cords?", ["Internal branch of the superior laryngeal nerve", "External branch of the superior laryngeal nerve", "Recurrent laryngeal nerve", "Glossopharyngeal nerve"], "The internal branch of the superior laryngeal nerve supplies sensation above the cords. The recurrent laryngeal nerve supplies sensation below the cords and all intrinsic muscles except the cricothyroid.");
+T("Airway anatomy", -1.6, "The only intrinsic laryngeal muscle that abducts the vocal cords is the:", ["Posterior cricoarytenoid", "Lateral cricoarytenoid", "Cricothyroid", "Thyroarytenoid"], "The posterior cricoarytenoid is the sole abductor. Bilateral recurrent laryngeal nerve injury leaves the cords unopposed in a near-midline position, causing stridor.");
+T("Airway anatomy", -1.2, "Unilateral injury to the recurrent laryngeal nerve most often causes:", ["Hoarseness", "Complete airway obstruction", "Loss of the gag reflex", "Aphonia with stridor"], "One paralyzed cord sits in a paramedian position, so voice is hoarse but the airway stays open. Bilateral injury is the one that threatens obstruction.");
+T("Airway anatomy", -2.3, "In an adult, the cricoid cartilage lies at about which vertebral level?", ["C6", "C3", "C4", "T1"], "The cricoid sits at C6, which is also where the larynx ends and the trachea and esophagus begin.");
+T("Respiratory physiology", -1.9, "Functional residual capacity equals:", ["Expiratory reserve volume plus residual volume", "Tidal volume plus inspiratory reserve volume", "Vital capacity minus residual volume", "Total lung capacity minus tidal volume"], "FRC is the volume left at end of a normal exhalation: ERV plus RV. It is the oxygen reservoir during apnea and falls with supine position, obesity and induction.");
+T("Respiratory physiology", -1.4, "Which change reduces functional residual capacity the most in an otherwise healthy adult?", ["Induction of general anesthesia in the supine position", "Standing upright", "Prone positioning with free abdomen", "Mild positive end-expiratory pressure"], "Supine position plus general anesthesia lowers FRC by roughly 15 to 20 percent and favors atelectasis. Upright posture and PEEP raise FRC.");
+T("Respiratory physiology", -1.0, "Hypoxic pulmonary vasoconstriction is inhibited by:", ["Sodium nitroprusside", "Low inspired oxygen", "Acidosis", "Propofol infusion"], "Vasodilators such as nitroprusside, nitroglycerin and high doses of volatile agent blunt HPV and can worsen shunt. Propofol has little effect on HPV.");
+T("Respiratory physiology", -0.6, "In West zone 1 of the lung, which relationship holds?", ["Alveolar pressure exceeds pulmonary arterial pressure", "Pulmonary arterial pressure exceeds alveolar pressure, which exceeds venous pressure", "Venous pressure exceeds alveolar pressure", "Interstitial pressure exceeds arterial pressure"], "Zone 1 is PA greater than Pa greater than Pv, so there is no flow: alveolar dead space. It grows with hypovolemia and high airway pressure.");
+T("Respiratory physiology", -1.7, "A pulmonary embolism mainly increases:", ["Dead space", "Shunt", "Diffusion capacity", "Functional residual capacity"], "Ventilated alveoli lose perfusion, so V/Q rises toward infinity. End-tidal CO2 falls and the arterial to end-tidal gradient widens.");
+K("Respiratory physiology", -1.1, "At sea level (760 mmHg), breathing 100% oxygen with PaCO2 40 mmHg and RQ 0.8, what is the alveolar PO2? Round to the nearest whole number.", 663, 2, "mmHg", "PAO2 = FiO2 x (760 minus 47) minus PaCO2/0.8 = 713 minus 50 = 663 mmHg.");
+T("Respiratory physiology", -0.3, "Which best explains why oxygen is a weak treatment for hypoxemia caused by a large shunt?", ["Shunted blood never contacts the high alveolar oxygen", "Oxygen worsens hypoxic pulmonary vasoconstriction", "Hemoglobin is already fully saturated in shunted blood", "Oxygen raises dead space"], "Blood passing through a true shunt bypasses ventilated alveoli, so raising FiO2 only adds dissolved oxygen to blood that is already near full saturation. Above about 30 percent shunt, FiO2 barely moves PaO2.");
+T("Oxygen transport", -1.8, "Normal P50 for adult hemoglobin is about:", ["27 mmHg", "40 mmHg", "15 mmHg", "60 mmHg"], "P50 is the PO2 at which hemoglobin is 50 percent saturated, about 26 to 27 mmHg. A higher P50 means a right shift and easier unloading.");
+K("Oxygen transport", -1.3, "Hemoglobin 10 g/dL, SaO2 98%, PaO2 100 mmHg. What is the arterial oxygen content in mL/dL? Round to one decimal.", 13.4, 0.2, "mL/dL", "CaO2 = 1.34 x 10 x 0.98 plus 0.003 x 100 = 13.13 plus 0.3 = 13.4 mL/dL.");
+T("Oxygen transport", -0.7, "Carbon monoxide poisoning causes which pulse oximetry finding?", ["A falsely normal or high SpO2", "A falsely low SpO2", "An SpO2 that reads about 85% regardless of oxygenation", "Loss of the plethysmograph waveform"], "Carboxyhemoglobin absorbs light at 660 nm like oxyhemoglobin, so standard two-wavelength oximeters overread. Co-oximetry is needed. Methemoglobin drives SpO2 toward 85 percent.");
+T("Cardiac physiology", -1.9, "Coronary perfusion of the left ventricle occurs mainly during:", ["Diastole", "Isovolumetric contraction", "Systole", "Atrial systole only"], "Wall tension during systole compresses the subendocardial vessels, so LV perfusion is mostly diastolic. Tachycardia shortens diastole and threatens supply.");
+T("Cardiac physiology", -1.5, "Which determinant raises myocardial oxygen demand the most?", ["Heart rate", "Preload", "Afterload alone at a fixed heart rate", "Contractility alone"], "Heart rate raises demand and also shortens diastolic perfusion time, so it hurts the supply and demand balance from both sides.");
+K("Cardiac physiology", -1.6, "MAP 85 mmHg, CVP 5 mmHg, cardiac output 5 L/min. What is SVR in dyn·s/cm5?", 1280, 5, "dyn·s/cm5", "SVR = (MAP minus CVP) / CO x 80 = 80/5 x 80 = 1280.");
+T("Cardiac physiology", -1.0, "The a wave of the central venous pressure trace corresponds to:", ["Atrial contraction", "Tricuspid closure bulging into the atrium", "Atrial filling against a closed tricuspid valve", "Atrial relaxation"], "a is atrial contraction, c is tricuspid bulging, x is atrial relaxation, v is venous filling, y is atrial emptying. Cannon a waves appear with AV dissociation.");
+T("Cardiac physiology", -0.5, "Large v waves on a pulmonary artery wedge tracing suggest:", ["Mitral regurgitation", "Aortic stenosis", "Tricuspid stenosis", "Atrial fibrillation"], "Regurgitant flow into the left atrium during systole creates tall v waves. Acute ischemic papillary muscle dysfunction can produce them.");
+T("Autonomic nervous system", -1.8, "Preganglionic fibers of both the sympathetic and parasympathetic systems release:", ["Acetylcholine acting at nicotinic receptors", "Norepinephrine acting at alpha receptors", "Acetylcholine acting at muscarinic receptors", "Dopamine"], "All autonomic preganglionic neurons are cholinergic with nicotinic ganglionic receptors. Postganglionic sympathetic fibers mostly release norepinephrine, except sweat glands.");
+T("Autonomic nervous system", -1.1, "Stimulation of beta-2 receptors causes:", ["Bronchodilation and vasodilation in skeletal muscle", "Increased heart rate as the main effect", "Vasoconstriction of skin vessels", "Pupil dilation"], "Beta-2 relaxes bronchial and vascular smooth muscle and shifts potassium into cells. Beta-1 is the main cardiac receptor.");
+T("Neurophysiology", -1.6, "Cerebral blood flow is autoregulated across a mean arterial pressure range of about:", ["60 to 150 mmHg", "20 to 60 mmHg", "100 to 200 mmHg", "40 to 80 mmHg"], "Classic teaching is 60 to 150 mmHg, though the lower limit varies widely. Chronic hypertension shifts the curve to the right.");
+T("Neurophysiology", -1.3, "Within the normal range, each 1 mmHg rise in PaCO2 changes cerebral blood flow by about:", ["1 to 2 mL/100 g/min increase", "1 to 2 mL/100 g/min decrease", "5 mL/100 g/min increase", "No change"], "CBF rises roughly linearly with PaCO2 between about 20 and 80 mmHg. That is why hyperventilation is a short-term tool for raised ICP.");
+T("Neurophysiology", -0.4, "Volatile anesthetics above about 1 MAC affect cerebral physiology by:", ["Decreasing CMRO2 while increasing cerebral blood flow", "Increasing both CMRO2 and cerebral blood flow", "Decreasing both CMRO2 and cerebral blood flow equally", "Increasing CMRO2 while decreasing cerebral blood flow"], "Volatiles uncouple flow and metabolism: they depress metabolism but directly dilate cerebral vessels, raising CBF and ICP at higher doses.");
+T("Renal physiology", -1.4, "Normal glomerular filtration rate in a healthy young adult is about:", ["125 mL/min", "25 mL/min", "500 mL/min", "1,200 mL/min"], "GFR is about 125 mL/min or 180 L/day. Renal blood flow is about 1,200 mL/min, roughly 20 percent of cardiac output.");
+T("Renal physiology", -0.8, "Aldosterone acts on the distal nephron to:", ["Reabsorb sodium and secrete potassium", "Reabsorb free water only", "Secrete sodium and reabsorb potassium", "Increase GFR"], "Aldosterone upregulates ENaC and Na-K ATPase in the collecting duct, retaining sodium and wasting potassium and hydrogen ions.");
+T("Acid-base", -1.5, "ABG: pH 7.30, PaCO2 30 mmHg, HCO3 14 mEq/L. This is:", ["Metabolic acidosis with respiratory compensation", "Respiratory acidosis with metabolic compensation", "Metabolic alkalosis", "Mixed respiratory and metabolic acidosis"], "Low pH and low bicarbonate define metabolic acidosis. Winter's formula predicts PaCO2 = 1.5 x 14 plus 8 = 29 plus or minus 2, so compensation is appropriate.");
+K("Acid-base", -0.9, "Na 140, Cl 104, HCO3 12 mEq/L. What is the anion gap in mEq/L?", 24, 0, "mEq/L", "Anion gap = Na minus (Cl plus HCO3) = 140 minus 116 = 24. A gap over about 12 suggests unmeasured anions such as lactate or ketones.");
+T("Acid-base", -0.6, "Large-volume 0.9% saline resuscitation most often causes:", ["Hyperchloremic non-anion gap metabolic acidosis", "Anion gap metabolic acidosis", "Metabolic alkalosis", "Respiratory alkalosis"], "Saline has a strong ion difference of zero, so chloride rises and bicarbonate falls. Balanced crystalloids reduce this.");
+T("Pharmacokinetics", -1.7, "After how many half-lives is a drug about 97% eliminated?", ["Five", "Two", "Three", "Ten"], "Each half-life removes half of what is left: 50, 75, 87.5, 93.75, 96.9 percent. The same rule describes time to steady state with infusion.");
+T("Pharmacokinetics", -0.9, "Context-sensitive half-time is best defined as:", ["Time for plasma concentration to fall 50% after stopping an infusion of a given duration", "Elimination half-life adjusted for age", "Time to reach steady state during an infusion", "Time to peak effect site concentration after a bolus"], "It depends on infusion duration because peripheral compartments refill plasma. Remifentanil stays near 3 to 4 minutes regardless of duration; fentanyl climbs steeply.");
+T("Pharmacokinetics", -0.3, "A drug with a high hepatic extraction ratio has clearance that depends mainly on:", ["Hepatic blood flow", "Protein binding", "Hepatic enzyme activity", "Renal function"], "High-extraction drugs such as propofol, lidocaine and morphine are flow limited. Low-extraction drugs depend on enzyme capacity and free fraction.");
+T("Pharmacodynamics", -1.2, "A competitive antagonist shifts the agonist dose-response curve:", ["To the right without lowering the maximum effect", "Downward, lowering the maximum effect", "To the left", "To the right and downward"], "Competitive antagonism is surmountable: enough agonist restores the maximum. Noncompetitive antagonism lowers the maximum.");
+T("Opioid pharmacology", -1.4, "Which opioid has an active metabolite that accumulates in renal failure and can cause seizures?", ["Meperidine", "Fentanyl", "Remifentanil", "Sufentanil"], "Normeperidine is renally cleared and neuroexcitatory. Morphine-6-glucuronide also accumulates in renal failure and causes prolonged sedation.");
+T("Opioid pharmacology", -0.8, "Remifentanil is metabolized by:", ["Nonspecific plasma and tissue esterases", "Plasma butyrylcholinesterase", "CYP3A4", "Renal excretion unchanged"], "Ester hydrolysis by nonspecific esterases gives a context-sensitive half-time of about 3 to 4 minutes, unaffected by pseudocholinesterase deficiency or liver failure.");
+T("Induction agents", -1.6, "Which induction agent is most associated with adrenal suppression?", ["Etomidate", "Ketamine", "Propofol", "Methohexital"], "Etomidate inhibits 11-beta-hydroxylase, suppressing cortisol synthesis for hours after a single dose.");
+T("Induction agents", -1.1, "Ketamine produces analgesia mainly by antagonizing:", ["NMDA receptors", "GABA-A receptors", "Mu opioid receptors", "Alpha-2 receptors"], "Ketamine is a noncompetitive NMDA antagonist. It also has sympathomimetic effects that support blood pressure, though it is a direct myocardial depressant.");
+T("Induction agents", -0.5, "Propofol infusion syndrome typically presents with:", ["Metabolic acidosis, rhabdomyolysis, hyperkalemia and cardiac failure", "Hypoglycemia and respiratory alkalosis", "Malignant hyperthermia with rigidity", "Isolated bradycardia that responds to atropine"], "PRIS is linked to high doses for long periods and impaired mitochondrial fatty acid oxidation. Lactic acidosis, lipemia, rhabdomyolysis, arrhythmia and heart failure follow.");
+T("Local anesthetics", -1.7, "Ester local anesthetics are metabolized by:", ["Plasma pseudocholinesterase", "Hepatic CYP enzymes", "Renal excretion unchanged", "Red cell esterases"], "Esters are hydrolyzed in plasma, producing para-aminobenzoic acid, which explains more allergic reactions. Amides undergo hepatic metabolism.");
+T("Local anesthetics", -0.9, "Which property most determines the onset of a local anesthetic?", ["pKa", "Lipid solubility", "Protein binding", "Molecular weight"], "A pKa closer to body pH means more drug is un-ionized and crosses the nerve membrane faster. Lipid solubility drives potency; protein binding drives duration.");
+T("Local anesthetics", -0.2, "Which agent is most likely to cause methemoglobinemia at clinical doses?", ["Prilocaine", "Bupivacaine", "Lidocaine", "Chloroprocaine"], "Prilocaine's metabolite o-toluidine oxidizes hemoglobin. Benzocaine spray is the other classic cause. Treat with methylene blue.");
+T("Inhaled anesthetics", -1.8, "Which inhaled agent has the lowest blood:gas partition coefficient?", ["Desflurane", "Sevoflurane", "Isoflurane", "Nitrous oxide"], "Desflurane is about 0.42, nitrous oxide 0.47, sevoflurane 0.65, isoflurane 1.4. Lower solubility means faster induction and emergence.");
+T("Inhaled anesthetics", -1.0, "Nitrous oxide is contraindicated in a pneumothorax because it:", ["Diffuses into the air space faster than nitrogen leaves", "Is a potent bronchoconstrictor", "Raises pulmonary vascular resistance in all patients", "Reacts with CO2 absorbent"], "N2O is about 34 times more soluble than nitrogen, so it enters closed gas spaces faster than nitrogen can exit, expanding them.");
+M("Inhaled anesthetics", -0.4, "Which two factors speed the rise of FA/FI during inhalational induction?", ["High fresh gas flow", "Low blood:gas solubility", "High cardiac output", "Low minute ventilation", "High blood:gas solubility"], [0, 1], "Higher delivered concentration, higher alveolar ventilation, low solubility and low cardiac output all speed the rise. High cardiac output carries more agent away from the alveoli and slows it.");
+T("Neuromuscular blockers", -1.5, "Succinylcholine typically raises serum potassium by about:", ["0.5 mEq/L", "2 mEq/L", "3 mEq/L", "It lowers potassium"], "A rise of about 0.5 mEq/L is expected. Burns, denervation, crush injury and prolonged immobility upregulate extrajunctional receptors and can cause lethal hyperkalemia.");
+T("Neuromuscular blockers", -0.7, "Cisatracurium is cleared mainly by:", ["Hofmann elimination", "Plasma cholinesterase", "Renal excretion", "Hepatic glucuronidation"], "Hofmann elimination depends on pH and temperature, not organ function. Laudanosine is produced, though less than with atracurium.");
+T("Endocrine", -0.8, "The main risk of stopping a long-term beta blocker the day before surgery is:", ["Rebound tachycardia and myocardial ischemia", "Hypoglycemia", "Adrenal crisis", "Hyperkalemia"], "Beta receptors are upregulated with chronic blockade, so withdrawal causes rebound sympathetic activity. Guidelines advise continuing them.");
+T("Hematology", -0.9, "Heparin produces anticoagulation mainly by:", ["Enhancing antithrombin activity against thrombin and factor Xa", "Inhibiting vitamin K epoxide reductase", "Directly blocking platelet P2Y12 receptors", "Activating plasminogen"], "Heparin binds antithrombin and speeds its inactivation of thrombin and Xa about a thousandfold. Protamine reverses it.");
+T("Hematology", -0.1, "Which factor has the shortest half-life, making the PT the first test to rise when warfarin is started?", ["Factor VII", "Factor II", "Factor IX", "Factor X"], "Factor VII has a half-life of about 4 to 6 hours. Full anticoagulation takes days because prothrombin lasts about 60 hours.");
+D('eq');
+T("Anesthesia machine", -1.9, "On the anesthesia machine, the oxygen supply failure alarm and fail-safe valve respond to a loss of:", ["Oxygen supply pressure", "Oxygen flow through the flowmeter", "Oxygen concentration in the circuit", "Pipeline nitrous oxide pressure"], "The fail-safe valve senses pressure, not flow or concentration. It can still allow a hypoxic mixture if another gas such as nitrogen fills the oxygen pipeline. Only the oxygen analyzer detects that.");
+T("Anesthesia machine", -1.3, "Which monitor is the only one that detects a crossed pipeline delivering a hypoxic gas through the oxygen line?", ["Inspired oxygen analyzer", "Fail-safe valve", "Proportioning system", "Oxygen supply pressure alarm"], "Pressure-based safety devices assume the gas in the oxygen pipe is oxygen. The analyzer on the inspiratory limb measures what the patient actually receives.");
+T("Anesthesia machine", -0.8, "The proportioning system that links oxygen and nitrous oxide flows maintains a minimum oxygen concentration of about:", ["25%", "21%", "30%", "50%"], "Mechanical or electronic linkage keeps oxygen at about 25 percent of the O2 and N2O mix. It does not protect against a third gas or a leak downstream.");
+T("Anesthesia machine", -1.6, "A full E-cylinder of oxygen holds about 660 L at about 2,000 psig. If the gauge reads 1,000 psig, about how long will it last at 10 L/min?", ["About 33 minutes", "About 66 minutes", "About 10 minutes", "About 2 hours"], "Oxygen is a compressed gas, so volume falls in proportion to pressure: 1,000 psig is about 330 L, which lasts about 33 minutes at 10 L/min.");
+T("Anesthesia machine", -0.6, "The pressure gauge on a nitrous oxide E-cylinder stays near 745 psig until the cylinder is about:", ["Three-quarters empty", "Half empty", "Ten percent empty", "Completely empty"], "N2O is stored as a liquid, so pressure stays at its vapor pressure until the liquid is gone, about when 75 percent of the contents are used. Weigh the cylinder to know its contents.");
+T("Anesthesia machine", -1.2, "The pin index safety system prevents:", ["Connecting a cylinder to the wrong yoke", "Connecting a pipeline hose to the wrong wall outlet", "Overfilling the vaporizer", "Delivering a hypoxic mixture from the flowmeters"], "PISS uses pin positions on cylinder valves and yokes. The diameter index safety system (DISS) protects pipeline connections.");
+T("Vaporizers", -1.5, "Filling a sevoflurane vaporizer with desflurane would most likely cause:", ["Overdose, because desflurane has a much higher vapor pressure", "Underdose, because desflurane is less potent", "No change in delivered concentration", "Vaporizer freezing with no output"], "Desflurane's vapor pressure is about 669 mmHg versus 157 for sevoflurane, so a variable-bypass vaporizer would deliver far more vapor than dialed. Keyed fillers prevent this.");
+T("Vaporizers", -0.9, "Why does a desflurane vaporizer need to be heated and pressurized?", ["Its vapor pressure is near atmospheric pressure at room temperature", "It decomposes at room temperature", "It is too potent for a variable-bypass design", "It is a gas at room temperature and pressure"], "Desflurane boils at about 23 degrees C, so output from a variable-bypass vaporizer would be unpredictable. The Tec 6 style heats it to 39 degrees C and pressurizes it to about 2 atm.");
+T("Vaporizers", -0.3, "With a variable-bypass vaporizer, what is the pumping effect?", ["Higher output caused by back pressure from positive-pressure ventilation", "Lower output at high fresh gas flows", "Higher output at low temperature", "Output change when the carrier gas changes from oxygen to nitrous oxide"], "Intermittent back pressure pushes vapor-saturated gas back into the bypass and raises output. Modern designs use long inlet tubes and check valves to limit it.");
+T("Breathing circuits", -1.7, "In a circle system, which part keeps exhaled gas from being rebreathed before CO2 is removed?", ["Unidirectional valves", "Adjustable pressure-limiting valve", "Reservoir bag", "Fresh gas inlet"], "The inspiratory and expiratory unidirectional valves force gas through the absorbent. An incompetent valve causes rebreathing with a raised inspired CO2.");
+T("Breathing circuits", -0.9, "A rising inspired CO2 baseline on the capnogram during a stable case most likely means:", ["Exhausted absorbent or an incompetent unidirectional valve", "Bronchospasm", "Decreased cardiac output", "Esophageal intubation"], "A baseline that does not return to zero means CO2 is being rebreathed. Check absorbent color and the valves, or raise fresh gas flow.");
+T("Breathing circuits", -0.5, "For controlled ventilation, which Mapleson circuit is most efficient?", ["Mapleson D", "Mapleson A", "Mapleson B", "Mapleson C"], "During controlled ventilation, D (including the Bain) is most efficient and A is least. The order reverses for spontaneous ventilation.");
+T("CO2 absorbents", -1.1, "Compound A is produced when sevoflurane reacts with:", ["Strong base absorbents, especially at low flows", "Water vapor in the circuit", "Nitrous oxide", "Activated charcoal filters"], "Compound A forms with soda lime and especially barium hydroxide lime, more at low fresh gas flow and high absorbent temperature. It is nephrotoxic in rats.");
+T("CO2 absorbents", -0.6, "Carbon monoxide production in the circle system is greatest with:", ["Desflurane passed through desiccated strong-base absorbent", "Sevoflurane with fresh absorbent", "Nitrous oxide with calcium hydroxide lime", "Isoflurane with high fresh gas flow"], "Dry absorbent, often after fresh gas runs over a weekend, degrades desflurane (and isoflurane, enflurane) to CO. Calcium hydroxide absorbents without strong bases avoid this.");
+T("CO2 absorbents", -0.1, "Sevoflurane reacting with desiccated barium hydroxide lime can cause:", ["Extreme heat and fire in the absorber", "Carbon monoxide poisoning as the main risk", "Hypothermia", "Formation of methanol"], "The reaction is exothermic and has caused canister fires. Discontinue barium hydroxide lime and replace desiccated absorbent.");
+T("Ventilators", -1.4, "During volume control ventilation, a sudden rise in peak airway pressure with an unchanged plateau pressure suggests:", ["Increased airway resistance, such as a kinked tube or bronchospasm", "Decreased lung compliance", "A circuit leak", "Pneumoperitoneum"], "Peak minus plateau reflects resistance. If both rise together, compliance has fallen, as with pneumothorax, insufflation or endobronchial intubation.");
+T("Ventilators", -0.7, "In pressure control ventilation, a sudden fall in lung compliance will cause:", ["Lower delivered tidal volume", "Higher peak airway pressure", "Higher delivered tidal volume", "No change in tidal volume"], "Pressure is fixed, so volume falls when compliance falls. Set a low tidal volume alarm.");
+T("Ventilators", -0.2, "Why can tidal volume increase with higher fresh gas flow on older ascending bellows ventilators?", ["Fresh gas flow adds to the delivered volume during inspiration", "The bellows leaks less at high flow", "The ventilator relief valve stays closed", "Fresh gas flow lowers compliance"], "Without fresh gas decoupling, fresh gas entering during inspiration adds to the set volume. Modern machines decouple or compensate.");
+T("Capnography", -2.0, "The most reliable confirmation of tracheal intubation is:", ["Sustained end-tidal CO2 over several breaths", "Bilateral breath sounds", "Fogging in the tube", "Chest rise"], "Persistent capnography waveforms confirm tracheal placement. A brief CO2 signal can come from the esophagus after mask ventilation or carbonated drinks, but it fades within a few breaths.");
+T("Capnography", -1.3, "End-tidal CO2 falls suddenly from 38 to 12 mmHg with hypotension. The most likely cause is:", ["A sudden fall in cardiac output or pulmonary embolism", "Malignant hyperthermia", "Exhausted absorbent", "Hypoventilation"], "CO2 delivery to the lungs depends on pulmonary blood flow. Large embolism, cardiac arrest or massive hemorrhage cause an abrupt fall.");
+T("Capnography", -0.8, "A gradual rise in end-tidal CO2 despite constant ventilation, along with tachycardia and rigidity, suggests:", ["Malignant hyperthermia", "Pulmonary embolism", "Circuit disconnection", "Hypothermia"], "Rising ETCO2 that resists increased ventilation is often the earliest MH sign. Stop triggers and give dantrolene.");
+T("Capnography", -0.4, "A cleft in phase III of the capnogram during a case with a lightly paralyzed patient most often reflects:", ["Spontaneous respiratory effort", "Esophageal intubation", "A cardiac oscillation", "A sampling line leak"], "The curare cleft is a dip in the plateau from diaphragmatic movement as blockade wears off. It signals the patient is starting to breathe.");
+T("Pulse oximetry", -1.6, "Pulse oximeters estimate saturation using light at which two wavelengths?", ["660 nm and 940 nm", "540 nm and 805 nm", "805 nm and 1,200 nm", "420 nm and 660 nm"], "Deoxyhemoglobin absorbs more at 660 nm (red) and oxyhemoglobin more at 940 nm (infrared). The ratio of pulsatile absorbance gives SpO2.");
+T("Pulse oximetry", -0.9, "Methylene blue given intravenously causes the pulse oximeter to read:", ["Falsely low for a few minutes", "Falsely high", "Unchanged", "About 85% regardless of oxygenation"], "Methylene blue absorbs at 660 nm, mimicking deoxyhemoglobin. Indocyanine green and indigo carmine do this to a lesser degree.");
+T("Arterial line", -1.2, "An overdamped arterial line trace will show:", ["Falsely low systolic pressure with an accurate mean", "Falsely high systolic pressure", "A falsely high mean pressure", "Excessive ringing after the flush test"], "Overdamping from air bubbles, clots or kinks blunts the waveform and narrows the pulse pressure. Mean pressure is relatively preserved. Underdamping exaggerates systolic pressure.");
+T("Arterial line", -0.7, "The transducer is leveled at the phlebostatic axis but then dropped 10 cm below the heart. The displayed pressure will be about:", ["7 to 8 mmHg too high", "10 mmHg too low", "7 to 8 mmHg too low", "Unchanged"], "Each 10 cm of water column is about 7.4 mmHg. A transducer below the heart reads high; one above reads low.");
+T("Pulmonary artery catheter", -0.8, "Which condition makes the PA wedge pressure overestimate LV end-diastolic pressure?", ["Mitral stenosis", "Aortic regurgitation", "A stiff left ventricle", "Premature mitral closure"], "Mitral stenosis, high PEEP, pulmonary hypertension from venous disease and a catheter in West zone 1 or 2 make PAWP read higher than LVEDP. Aortic regurgitation and a stiff ventricle make it read lower.");
+T("Pulmonary artery catheter", -1.1, "Normal mixed venous oxygen saturation is about:", ["65 to 75%", "40 to 50%", "85 to 95%", "98 to 100%"], "SvO2 reflects the oxygen delivery and consumption balance. Low SvO2 suggests low delivery or high demand; a high value suggests shunting or impaired extraction, as in sepsis.");
+T("ECG monitoring", -1.5, "Which lead combination detects most intraoperative ischemic events?", ["II and V5", "I and aVL", "V1 and V2", "aVR and III"], "Lead II tracks the inferior wall and P waves; V5 watches the lateral LV, where most ischemia is seen. Together they detect about 80 to 90 percent of events.");
+T("ECG monitoring", -0.5, "Peaked T waves, a widened QRS and loss of P waves suggest:", ["Hyperkalemia", "Hypokalemia", "Hypercalcemia", "Hypomagnesemia"], "Rising potassium progresses from peaked T waves to PR prolongation, P loss, QRS widening and a sine wave. Give calcium first to stabilize the membrane.");
+T("Neuromuscular monitoring", -1.4, "A train-of-four ratio required before extubation to reduce residual weakness is at least:", ["0.9", "0.5", "0.7", "0.25"], "A TOF ratio of 0.9 or more measured quantitatively is the current standard. Tactile assessment cannot reliably detect fade above about 0.4.");
+T("Neuromuscular monitoring", -0.9, "Monitoring the orbicularis oculi rather than the adductor pollicis tends to:", ["Overestimate recovery at the airway and diaphragm compared with peripheral muscles", "Underestimate the onset of blockade at the larynx", "Detect residual blockade more reliably", "Give the same result as the adductor pollicis"], "The orbicularis oculi resembles the resistant laryngeal and diaphragm muscles, so it shows recovery early. Residual peripheral weakness may be missed. The adductor pollicis is preferred for deciding on extubation.");
+T("Neuromuscular monitoring", -0.2, "Four twitches are visible with no fade on train-of-four, but there is marked fade on 50 Hz tetanus. This most likely indicates:", ["Residual nondepolarizing blockade", "Full recovery", "Phase I depolarizing block", "A disconnected electrode"], "Tetanic stimulation is more sensitive to fade than TOF. Phase I block from succinylcholine shows reduced but sustained twitches without fade.");
+T("Temperature monitoring", -1.2, "Which site best reflects core temperature during general anesthesia?", ["Distal esophagus", "Axilla", "Skin of the forehead", "Rectum during rapid rewarming"], "The distal esophagus, pulmonary artery, nasopharynx and tympanic membrane track core temperature. Rectal and bladder temperatures lag during rapid change.");
+T("Temperature monitoring", -0.6, "The largest drop in core temperature during the first hour of general anesthesia is caused by:", ["Redistribution of heat from core to periphery", "Radiation to the room", "Evaporation from the surgical field", "Conduction to the operating table"], "Vasodilation lets core heat move to the periphery, dropping core temperature about 1 to 1.5 degrees C in the first hour. Prewarming reduces it. After that, radiation is the main heat loss.");
+T("Electrical safety", -1.0, "The line isolation monitor alarms when:", ["A fault would allow significant current to flow to ground", "A patient is receiving a macroshock", "The electrosurgical unit is in use", "The ground wire is properly connected"], "The LIM measures how much current could flow if a single fault occurred, usually alarming at 2 to 5 mA. It does not cut power; it warns that the system is no longer isolated.");
+T("Electrical safety", -0.4, "The microshock threshold that can cause ventricular fibrillation through a direct cardiac pathway is about:", ["100 microamperes", "1 milliampere", "10 milliamperes", "100 milliamperes"], "Through a pacing wire or saline-filled catheter, as little as 100 microamperes may cause VF. Leakage current limits for such equipment are 10 microamperes.");
+T("Electrical safety", -1.3, "To reduce the risk of burns from a monopolar electrosurgical unit, the return electrode should be placed:", ["Close to the surgical site, over well-perfused muscle", "Over a bony prominence", "As far from the surgical site as possible", "Over hair to improve contact"], "A large, close contact area over muscle disperses current density. A poorly attached pad concentrates current and burns skin.");
+T("Fire safety", -1.4, "Which element of the fire triad is the anesthesia provider most directly responsible for controlling?", ["The oxidizer", "The ignition source", "The fuel", "The drapes"], "Clinicians control oxygen and nitrous oxide concentrations. Surgeons control ignition sources such as the electrosurgical unit and lasers, and nurses and surgeons handle drapes and prep.");
+T("Fire safety", -0.7, "For a head and neck case under sedation where the surgeon uses electrocautery near the face, the safest oxygen plan is:", ["Use the lowest FiO2 that keeps acceptable saturation, or secure the airway if more oxygen is needed", "Run 10 L/min oxygen by face mask under the drapes", "Use nasal cannula at 6 L/min with drapes sealed around the face", "Fill the field with nitrous oxide to displace oxygen"], "Guidelines recommend keeping delivered oxygen under 30 percent, or securing the airway with an ETT or supraglottic device if the patient needs more. Nitrous oxide supports combustion too.");
+T("Airway equipment", -1.5, "For an average adult, which Macintosh blade size is most commonly used?", ["3", "1", "0", "5"], "Mac 3 suits most adults, with Mac 4 for larger patients. Miller blades lift the epiglottis directly and are favored in infants.");
+T("Airway equipment", -0.8, "A laryngeal mask airway is relatively contraindicated in:", ["A patient with a full stomach at high aspiration risk", "A short outpatient procedure", "A patient with a known difficult mask airway as a rescue device", "A patient breathing spontaneously"], "Supraglottic airways do not protect against aspiration as well as a cuffed tracheal tube. They remain a key rescue device in the difficult airway algorithm.");
+T("Laser safety", -0.6, "During laser airway surgery, filling the endotracheal tube cuff with saline colored with methylene blue helps by:", ["Absorbing heat and showing a cuff puncture", "Making the cuff laser-proof", "Lowering the inspired oxygen concentration", "Improving the seal at low cuff pressure"], "Saline acts as a heat sink and the dye reveals a puncture. Use laser-resistant tubes, low FiO2 and avoid nitrous oxide.");
+T("Physics", -1.4, "Boyle's law states that at constant temperature:", ["Pressure and volume are inversely related", "Volume and temperature are directly related", "Pressure and temperature are directly related", "Total pressure equals the sum of partial pressures"], "P1V1 = P2V2. It explains why an oxygen cylinder's volume can be estimated from its gauge pressure.");
+T("Physics", -0.9, "Heliox improves flow through a narrowed airway mainly because helium:", ["Lowers gas density, which matters most in turbulent flow", "Raises oxygen content", "Lowers gas viscosity, which matters most in laminar flow", "Dilates the airway"], "Turbulent flow resistance depends on density. Helium is much less dense than nitrogen, so flow through a stenosis improves. Laminar flow depends on viscosity, which helium does not reduce much.");
+T("Physics", -0.4, "By Poiseuille's law, halving the radius of a tube changes laminar flow at the same pressure by a factor of:", ["One-sixteenth", "One-half", "One-quarter", "One-eighth"], "Flow is proportional to the fourth power of the radius. That is why a large-bore short IV catheter runs fastest.");
+D('gp');
+T("Preoperative assessment", -2.0, "ASA physical status III describes a patient with:", ["Severe systemic disease", "Mild systemic disease", "Severe systemic disease that is a constant threat to life", "A normal healthy patient"], "ASA I healthy, II mild systemic disease, III severe systemic disease, IV severe disease that is a constant threat to life, V moribund, VI brain dead organ donor. E marks an emergency.");
+T("Preoperative assessment", -1.5, "For a healthy adult having elective surgery, the minimum fasting time after a light meal such as toast is:", ["6 hours", "2 hours", "4 hours", "8 hours"], "ASA fasting guidance: clear liquids 2 hours, breast milk 4 hours, formula, nonhuman milk and a light meal 6 hours, fried or fatty food 8 hours or more.");
+T("Preoperative assessment", -1.0, "A patient with a drug-eluting coronary stent placed 2 months ago needs elective hernia repair. The best plan is:", ["Delay elective surgery and continue dual antiplatelet therapy", "Stop both antiplatelet drugs 7 days before surgery", "Proceed and bridge with heparin", "Stop aspirin and continue clopidogrel"], "Stopping DAPT early after a stent carries a high risk of stent thrombosis. Elective surgery is generally delayed until the recommended DAPT course is complete, with at least aspirin continued.");
+T("Preoperative assessment", -0.5, "According to the ACC/AHA perioperative guidance, which patient most clearly needs further cardiac testing before elective surgery?", ["Elevated risk with poor or unknown functional capacity under 4 METs, where testing would change management", "Low-risk surgery in a patient with stable angina", "Elevated risk with functional capacity over 10 METs", "Any patient over 65"], "The stepwise approach skips testing for low-risk surgery and for patients with good functional capacity (4 METs or more). Testing is reserved for when results would change care.");
+T("Airway assessment", -1.8, "A Mallampati class III view shows:", ["Soft palate and base of the uvula", "Soft palate, fauces, uvula and pillars", "Hard palate only", "Soft palate, fauces and uvula"], "Class I shows pillars and the whole uvula, II shows fauces and uvula, III shows the soft palate and base of the uvula, IV shows only the hard palate.");
+T("Airway assessment", -1.1, "A thyromental distance of less than about which value predicts difficult laryngoscopy in adults?", ["6 cm", "9 cm", "12 cm", "3 cm"], "Less than about 6 cm, or three fingerbreadths, suggests a small mandibular space. It works best combined with other predictors.");
+T("Airway management", -1.4, "In a cannot intubate, cannot oxygenate situation after failed rescue with a supraglottic airway, the next step is:", ["Emergency front-of-neck access", "Another attempt at direct laryngoscopy", "Wake the patient with sugammadex and wait", "Blind nasal intubation"], "Once oxygenation fails by face mask and supraglottic airway, front-of-neck access such as cricothyrotomy is indicated without delay.");
+T("Airway management", -0.6, "Preoxygenation with a tight-fitting face mask is best judged complete when:", ["End-tidal oxygen reaches about 90%", "SpO2 reads 100%", "Three minutes have passed regardless of other signs", "End-tidal CO2 falls below 30 mmHg"], "An FeO2 of about 0.9 shows nitrogen washout of the FRC. SpO2 reaches 100 percent long before the oxygen reservoir is full.");
+T("Airway management", -0.9, "Which action does not reduce the risk of aspiration during rapid sequence induction?", ["Positive-pressure mask ventilation with high airway pressure before intubation", "Head-up positioning", "Rapid-onset neuromuscular blockade", "Suction ready and in reach"], "Gentle low-pressure ventilation may be used to avoid hypoxemia, but high pressures insufflate the stomach. Cricoid pressure remains debated.");
+T("Airway management", -0.2, "During awake fiberoptic intubation, a transtracheal block with 4% lidocaine anesthetizes the:", ["Trachea and the larynx below the vocal cords", "Base of the tongue", "Nasal mucosa", "Epiglottis and vallecula only"], "Coughing after injection through the cricothyroid membrane spreads lidocaine up to the cords and down the trachea, the territory of the recurrent laryngeal nerve.");
+T("Induction and maintenance", -1.6, "Which induction agent is best for a hypotensive trauma patient with suspected hypovolemia?", ["Ketamine at a reduced dose", "Propofol 2.5 mg/kg", "Thiopental 5 mg/kg", "Dexmedetomidine bolus"], "Ketamine's sympathomimetic effects help maintain blood pressure, though it can still drop pressure in patients with depleted catecholamines. Reduce the dose of any agent.");
+T("Induction and maintenance", -0.7, "Propofol injection pain is best reduced by:", ["Injecting into a large vein, or giving lidocaine first with a tourniquet", "Cooling the propofol to 4 degrees C", "Diluting it in 5% dextrose", "Injecting very slowly into a hand vein"], "A large antecubital vein or lidocaine pretreatment with venous occlusion is most effective. Smaller hand veins hurt most.");
+T("MAC", -1.7, "Which factor lowers MAC?", ["Pregnancy", "Hyperthermia up to 42 degrees C", "Chronic alcohol use", "Acute amphetamine use"], "Pregnancy, age, hypothermia, hypoxemia, acute alcohol, opioids, benzodiazepines and alpha-2 agonists lower MAC. Hyperthermia, chronic alcohol and acute stimulants raise it.");
+T("MAC", -1.0, "MAC decreases by about how much per decade after age 40?", ["6%", "1%", "15%", "25%"], "MAC falls about 6 percent per decade. An 80-year-old needs roughly a quarter less than a 40-year-old.");
+T("Neuromuscular reversal", -1.4, "Sugammadex reverses rocuronium by:", ["Encapsulating it in plasma", "Inhibiting acetylcholinesterase", "Competing for the nicotinic receptor", "Increasing acetylcholine release"], "Sugammadex is a modified cyclodextrin that binds rocuronium and vecuronium one to one. It does not work for benzylisoquinoliniums or succinylcholine.");
+T("Neuromuscular reversal", -0.8, "Why is glycopyrrolate paired with neostigmine?", ["To block muscarinic effects such as bradycardia and secretions", "To speed neuromuscular recovery", "To prevent nicotinic side effects", "To reverse residual opioid effects"], "Neostigmine raises acetylcholine at both nicotinic and muscarinic sites. Glycopyrrolate's onset roughly matches neostigmine's.");
+T("Neuromuscular reversal", -0.1, "With hormonal contraception, after sugammadex the patient should be told:", ["To use a backup method for 7 days", "No precautions are needed", "To stop oral contraceptives for a month", "To take an extra dose immediately with no other steps"], "Sugammadex can bind progestogen, an effect comparable to a missed pill. Additional contraception for 7 days is advised.");
+T("Local anesthetic toxicity", -1.6, "The first-line specific treatment for local anesthetic systemic toxicity with cardiovascular collapse is:", ["20% lipid emulsion", "High-dose epinephrine 1 mg boluses", "Vasopressin", "Lidocaine"], "Give 20 percent lipid, 1.5 mL/kg bolus then an infusion, while managing the airway and seizures. Use small epinephrine doses, under 1 microgram/kg, and avoid vasopressin, calcium channel blockers and beta blockers.");
+T("Local anesthetic toxicity", -0.9, "Which regional technique has the highest systemic absorption of local anesthetic?", ["Intercostal block", "Epidural", "Brachial plexus block", "Subcutaneous infiltration"], "Absorption follows vascularity: intravenous, then tracheal, intercostal, caudal, paracervical, epidural, brachial plexus, sciatic and femoral, then subcutaneous.");
+K("Local anesthetic toxicity", -1.1, "What is the maximum dose of lidocaine with epinephrine for a 70 kg adult, using 7 mg/kg?", 490, 0, "mg", "7 mg/kg x 70 kg = 490 mg. Without epinephrine the usual limit is 4.5 to 5 mg/kg.");
+K("Local anesthetic toxicity", -0.7, "How many milligrams of drug are in 20 mL of 0.5% bupivacaine?", 100, 0, "mg", "A 1 percent solution is 10 mg/mL, so 0.5 percent is 5 mg/mL. 5 x 20 = 100 mg.");
+T("Neuraxial anesthesia", -1.9, "In adults, the spinal cord usually ends at about:", ["L1 to L2", "T10", "L4", "S2"], "The conus medullaris ends at about L1 to L2 in adults and L3 in infants. The dural sac ends near S2.");
+T("Neuraxial anesthesia", -1.3, "Hypotension after spinal anesthesia is caused mainly by:", ["Sympathetic blockade with venous pooling", "Direct myocardial depression by local anesthetic", "Vagal stimulation", "Absorption of local anesthetic into the blood"], "Preganglionic sympathetic block lowers venous return and SVR. Blocks to T1 to T4 also remove cardioaccelerator fibers and cause bradycardia.");
+T("Neuraxial anesthesia", -0.8, "A postdural puncture headache is typically:", ["Worse sitting or standing and better lying flat", "Worse lying flat", "Unrelated to posture", "Accompanied by fever and neck stiffness as its defining features"], "Positional headache within days of dural puncture is classic. Fever and meningismus suggest infection instead. An epidural blood patch is the definitive treatment.");
+T("Neuraxial anesthesia", -0.4, "Using the ASRA guidance, for a patient on prophylactic enoxaparin 40 mg once daily, neuraxial puncture should be delayed at least:", ["12 hours after the last dose", "4 hours", "24 hours", "No delay is needed"], "Prophylactic LMWH needs 12 hours; treatment doses need 24 hours. Check the current ASRA anticoagulation guideline for each drug.");
+T("Neuraxial anesthesia", -0.2, "A hyperbaric spinal solution spreads mainly according to:", ["Patient position and gravity", "Volume of injection only", "Speed of injection only", "CSF pressure"], "Baricity relative to CSF decides direction: hyperbaric drug sinks to dependent areas. In the supine position it pools near T4 to T6 at the thoracic curve.");
+T("Peripheral nerve blocks", -1.2, "Which complication is almost universal after an interscalene brachial plexus block?", ["Ipsilateral phrenic nerve block", "Horner syndrome", "Pneumothorax", "Recurrent laryngeal nerve block"], "Diaphragmatic paresis occurs in nearly all patients with standard volumes. Avoid in patients who cannot tolerate a 25 percent loss of lung function.");
+T("Peripheral nerve blocks", -0.8, "Which brachial plexus approach reliably spares the ulnar nerve, making it a poor choice for hand surgery?", ["Interscalene", "Axillary", "Infraclavicular", "Supraclavicular"], "The inferior trunk (C8 to T1) is often missed with interscalene blocks. It suits shoulder surgery.");
+T("Peripheral nerve blocks", -0.3, "A femoral nerve block alone will not cover which part of knee surgery?", ["The posterior knee", "The anterior thigh", "The medial lower leg via the saphenous nerve", "The quadriceps muscles"], "The posterior knee is supplied by the sciatic and obturator branches. Many centers combine adductor canal and IPACK blocks to spare quadriceps strength.");
+T("Fluids and blood", -1.7, "Which blood product contains the most fibrinogen per unit volume?", ["Cryoprecipitate", "Fresh frozen plasma", "Platelets", "Packed red cells"], "Cryoprecipitate contains fibrinogen, factor VIII, von Willebrand factor, factor XIII and fibronectin in a small volume. FFP contains all factors but at lower concentration.");
+T("Fluids and blood", -1.2, "Group O negative packed red cells are the universal donor because they lack:", ["A, B and Rh(D) antigens on the red cells", "Anti-A and anti-B antibodies", "All plasma proteins", "White cells"], "Without A, B or D antigens, the red cells are not attacked by recipient antibodies. AB plasma is the universal plasma donor.");
+T("Fluids and blood", -0.6, "Massive transfusion of citrated blood most commonly causes:", ["Hypocalcemia", "Hypercalcemia", "Hypokalemia only", "Metabolic acidosis that persists for days"], "Citrate binds ionized calcium, especially with rapid infusion or liver dysfunction. Monitor ionized calcium and replace it.");
+K("Fluids and blood", -0.6, "Estimated blood volume 5,000 mL, starting hematocrit 40%, lowest acceptable hematocrit 25%, average hematocrit 32.5%. What is the allowable blood loss, rounded to the nearest whole mL?", 2308, 5, "mL", "ABL = EBV x (Hi minus Hf) / Hav = 5,000 x 15 / 32.5 = 2,308 mL.");
+T("Fluids and blood", -0.2, "Transfusion-related acute lung injury is most associated with:", ["Donor antibodies against recipient leukocyte antigens in plasma-rich products", "Volume overload in patients with heart failure", "ABO incompatibility", "Bacterial contamination of platelets"], "TRALI is noncardiogenic pulmonary edema within 6 hours. Using male or never-pregnant female plasma donors lowers the risk. TACO is the volume overload version.");
+T("Fluids and blood", -0.9, "A patient develops fever, hypotension, hemoglobinuria and oozing during transfusion under anesthesia. The first step is:", ["Stop the transfusion", "Give acetaminophen and continue", "Slow the infusion by half", "Give furosemide and continue"], "These suggest an acute hemolytic reaction. Stop the unit, support blood pressure and urine output, and send the unit and samples to the blood bank.");
+T("Positioning", -1.4, "The most common peripheral nerve injury from anesthesia is to the:", ["Ulnar nerve", "Radial nerve", "Common peroneal nerve", "Brachial plexus"], "Ulnar neuropathy is most common in claims. Avoid pressure on the postcondylar groove and keep the forearm supinated or neutral.");
+T("Positioning", -0.8, "In the lithotomy position, compression of the lateral knee against a stirrup injures the:", ["Common peroneal nerve, causing foot drop", "Femoral nerve", "Obturator nerve", "Saphenous nerve"], "The common peroneal nerve wraps around the fibular head. Injury causes foot drop and loss of dorsal foot sensation.");
+T("Positioning", -0.3, "Postoperative visual loss after prone spine surgery is most often caused by:", ["Ischemic optic neuropathy", "Direct pressure on the globe", "Corneal abrasion", "Cortical blindness from stroke"], "Ischemic optic neuropathy is linked to long cases, large blood loss, male sex, obesity and Wilson frames. Direct pressure causes central retinal artery occlusion, which is less common.");
+T("Malignant hyperthermia", -1.8, "The initial dose of dantrolene for malignant hyperthermia is:", ["2.5 mg/kg IV, repeated as needed", "0.25 mg/kg IV", "10 mg/kg IV once only", "1 mg/kg orally"], "Give 2.5 mg/kg and repeat until signs resolve, up to 10 mg/kg or more. Ryanodex comes in 250 mg vials and mixes faster.");
+T("Malignant hyperthermia", -1.1, "Which drug is safe in a patient susceptible to malignant hyperthermia?", ["Propofol", "Sevoflurane", "Succinylcholine", "Desflurane"], "All volatile agents and succinylcholine are triggers. Nitrous oxide, propofol, opioids, benzodiazepines, ketamine and nondepolarizers are safe.");
+T("Malignant hyperthermia", -0.5, "Masseter muscle rigidity after succinylcholine in a child should prompt:", ["Considering MH and monitoring closely, including CK and myoglobin", "Ignoring it if intubation succeeds", "Giving a second dose of succinylcholine", "Reversal with neostigmine"], "Masseter rigidity can be an early MH sign. Many clinicians switch to a non-triggering technique and monitor for rising ETCO2, acidosis and rhabdomyolysis.");
+T("Postoperative care", -1.6, "The most common cause of hypoxemia in the PACU is:", ["Hypoventilation and atelectasis", "Pulmonary embolism", "Bronchospasm", "Methemoglobinemia"], "Residual anesthetics, opioids, residual blockade and atelectasis are the usual causes. Supplemental oxygen, deep breathing and upright positioning help.");
+T("Postoperative care", -1.0, "Which patient factor most strongly predicts postoperative nausea and vomiting in adults?", ["Female sex", "Smoking", "Age over 70", "Male sex"], "The Apfel score uses female sex, nonsmoking, prior PONV or motion sickness, and postoperative opioids. Smoking is protective.");
+T("Postoperative care", -0.4, "Laryngospasm after extubation in the PACU that does not respond to positive pressure is best treated with:", ["A small dose of succinylcholine", "Neostigmine", "Naloxone", "Flumazenil"], "Continuous positive pressure with 100 percent oxygen and jaw thrust come first. If that fails, give propofol or a small dose of succinylcholine, such as 0.1 to 0.5 mg/kg.");
+T("Postoperative care", -0.7, "Emergence delirium after sevoflurane in children is reduced by:", ["Dexmedetomidine or propofol near the end of the case", "Increasing the sevoflurane concentration at emergence", "Atropine", "Waking in a brightly lit, noisy room"], "Dexmedetomidine, propofol, opioids and ketamine reduce emergence agitation. A calm environment with a parent present also helps.");
+T("Pain management", -1.4, "Which nonopioid is contraindicated after CABG surgery because it raises cardiovascular events?", ["Parecoxib or valdecoxib", "Acetaminophen", "Gabapentin", "Dexmedetomidine"], "COX-2 inhibitors given after CABG raised cardiovascular events in trials and carry a boxed warning against this use.");
+T("Pain management", -0.7, "Naloxone given to reverse opioid-induced respiratory depression may cause:", ["Pulmonary edema, hypertension and tachycardia", "Bradycardia and hypotension", "Prolonged sedation", "Increased analgesia"], "Abrupt reversal releases catecholamines. Titrate in small doses such as 40 micrograms. Its duration of about 30 to 60 minutes may be shorter than the opioid's.");
+T("Pain management", -0.2, "Methadone's role in perioperative pain is limited by:", ["A long, variable half-life and QT prolongation", "Very short duration", "Lack of NMDA activity", "Inability to be given intravenously"], "Methadone is a mu agonist and NMDA antagonist with a half-life of 15 to 60 hours. It accumulates and can prolong the QT interval.");
+T("Regional anticoagulation", -0.5, "According to ASRA guidance, aspirin alone:", ["Does not require stopping before neuraxial block", "Must be stopped 7 days before neuraxial block", "Must be stopped 3 days before neuraxial block", "Contraindicates epidural catheter removal"], "Aspirin and NSAIDs alone do not add significant risk for neuraxial techniques. Combinations with other anticoagulants do.");
+T("Pharmacology in practice", -1.3, "Which vasopressor directly stimulates alpha-1 receptors with no beta activity?", ["Phenylephrine", "Ephedrine", "Epinephrine", "Dopamine"], "Phenylephrine raises SVR and can cause reflex bradycardia. Ephedrine acts directly and indirectly on alpha and beta receptors.");
+T("Pharmacology in practice", -0.9, "Ephedrine's effect lessens with repeated doses because of:", ["Tachyphylaxis from depleted norepinephrine stores", "Receptor upregulation", "Rapid hepatic metabolism", "Antibody formation"], "Ephedrine acts largely by releasing norepinephrine from nerve endings. Repeated doses empty those stores.");
+T("Pharmacology in practice", -0.3, "Dexmedetomidine's sedation comes from agonism at alpha-2 receptors in the:", ["Locus coeruleus", "Cerebral cortex", "Substantia nigra", "Spinal cord ventral horn"], "Alpha-2 activation in the locus coeruleus produces sedation that resembles natural sleep, with little respiratory depression. Bradycardia and hypotension are common.");
+T("Pharmacology in practice", -0.6, "Which antiemetic class carries a boxed warning for QT prolongation, so a lower dose is used for PONV?", ["Butyrophenones such as droperidol", "Corticosteroids such as dexamethasone", "Neurokinin-1 antagonists such as aprepitant", "Anticholinergics such as scopolamine"], "Droperidol has an FDA boxed warning for QT prolongation and torsades. 5-HT3 antagonists also prolong QT to a lesser degree.");
+T("Pharmacology in practice", -0.1, "Serotonin syndrome may follow giving methylene blue or meperidine to a patient taking:", ["An SSRI or MAO inhibitor", "A beta blocker", "An ACE inhibitor", "A statin"], "Methylene blue is an MAO inhibitor. Meperidine, tramadol, fentanyl and ondansetron can add serotonergic load. Watch for clonus, hyperthermia and agitation.");
+T("Monitoring standards", -1.5, "Under standard monitoring guidance, during every general anesthetic the circulation must be evaluated by ECG, blood pressure at least every:", ["5 minutes", "10 minutes", "15 minutes", "1 minute"], "Continuous ECG plus blood pressure and heart rate at least every 5 minutes, along with oxygenation, ventilation and temperature monitoring.");
+T("Monitoring standards", -0.9, "The AANA standards call for continuous monitoring of ventilation during moderate or deep sedation using:", ["Capnography", "Pulse oximetry alone", "Visual observation alone", "Chest auscultation every 15 minutes"], "Capnography is expected for moderate and deep sedation, as well as general anesthesia, because oximetry detects hypoventilation late.");
+T("Infection control", -1.2, "Which practice reduces catheter-related bloodstream infection during central line insertion?", ["Full barrier precautions with chlorhexidine skin prep", "Femoral site as first choice", "Povidone iodine allowed to dry for 10 seconds", "Routine catheter changes every 3 days"], "Hand hygiene, full barrier precautions, chlorhexidine prep, avoiding the femoral site in adults and prompt removal of unneeded lines lower infection rates.");
+T("Infection control", -0.6, "A single-dose vial of propofol opened and drawn up must be used or discarded within about:", ["6 hours for a syringe, or 12 hours for tubing and the vial spiked for infusion", "24 hours", "1 hour", "48 hours if refrigerated"], "Propofol supports bacterial growth. Label syringes and discard per manufacturer labeling: syringes within 6 hours, infusion setups within 12 hours.");
+T("Fluids and blood", -0.4, "Which crystalloid is hypotonic relative to plasma and can lower serum sodium with large volumes?", ["Lactated Ringer's", "0.9% saline", "3% saline", "Plasma-Lyte A"], "LR is slightly hypotonic, about 273 mOsm/L. Large volumes can worsen cerebral edema in head injury, where 0.9 percent saline is often preferred.");
+T("Airway management", -1.0, "Which sign confirms that a supraglottic airway is sitting correctly?", ["A square capnogram with adequate tidal volume and low leak", "Audible gurgling over the epigastrium", "A cuff pressure over 80 cm H2O", "Inability to pass an orogastric tube"], "Good capnography and tidal volume at low leak pressure confirm placement. Keep cuff pressure under about 60 cm H2O.");
+T("Induction and maintenance", -0.3, "Total intravenous anesthesia is preferred over volatile agents in which patient?", ["One with a history of severe PONV", "A healthy patient having a short procedure", "One with a known propofol allergy", "One with reactive airway disease needing bronchodilation"], "TIVA with propofol reduces PONV and avoids triggers in MH-susceptible patients. Volatile agents bronchodilate and may suit reactive airways.");
+T("Preoperative assessment", -0.8, "An ACE inhibitor taken the morning of surgery is linked to:", ["Hypotension after induction that may resist phenylephrine", "Rebound hypertension", "Hyperkalemia during induction", "Prolonged neuromuscular blockade"], "Many clinicians hold ACE inhibitors and ARBs for 24 hours before surgery. Refractory hypotension may respond to vasopressin.");
+T("Preoperative assessment", -0.2, "A patient on a GLP-1 receptor agonist such as semaglutide presents for elective surgery. The main anesthetic concern is:", ["Delayed gastric emptying and aspiration risk", "Severe hyperglycemia during induction", "Prolonged neuromuscular blockade", "Adrenal insufficiency"], "GLP-1 agonists slow gastric emptying. Multisociety guidance addresses holding doses, a liquid diet the day before and gastric ultrasound when in doubt.");
+T("Postoperative care", -1.1, "A score of at least 9 on the modified Aldrete scale generally means the patient:", ["Is ready for discharge from phase I recovery", "Needs ICU admission", "Needs immediate reintubation", "Has not yet emerged"], "The Aldrete scale scores activity, respiration, circulation, consciousness and oxygen saturation, 0 to 2 each. A score of 9 or 10 usually meets discharge criteria.");
+T("Pain management", -1.0, "Ketamine at subanesthetic doses is used in multimodal analgesia mainly to:", ["Reduce opioid use and opioid-induced hyperalgesia", "Provide complete surgical anesthesia", "Reduce PONV", "Prevent bronchospasm"], "Low-dose ketamine, such as 0.1 to 0.3 mg/kg/hr, blocks NMDA receptors involved in central sensitization and lowers opioid need.");
+T("Malignant hyperthermia", -0.9, "Which lab finding is expected early in a malignant hyperthermia crisis?", ["Mixed respiratory and metabolic acidosis", "Metabolic alkalosis", "Hypokalemia", "Low creatine kinase"], "Hypermetabolism raises CO2 and lactate. Hyperkalemia, rising CK and myoglobinuria follow.");
+T("Neuraxial anesthesia", -0.6, "Which finding during epidural test dosing with lidocaine and epinephrine suggests intravascular placement?", ["Heart rate rises 10 or more beats per minute within a minute", "A sensory level at T10 in 15 minutes", "Leg warmth", "Mild drop in blood pressure after 20 minutes"], "Epinephrine 15 micrograms in a vessel raises heart rate quickly. Rapid motor block suggests subarachnoid injection.");
+D('sp');
+T("Obstetrics", -1.9, "Aortocaval compression in late pregnancy is relieved by:", ["Left uterine displacement", "Trendelenburg position", "Right uterine displacement", "Supine position with legs elevated"], "After about 20 weeks the gravid uterus compresses the vena cava and aorta when supine. A 15 degree left tilt or manual displacement restores venous return.");
+T("Obstetrics", -1.4, "Compared with nonpregnant patients, term parturients have:", ["Increased minute ventilation and a lower PaCO2", "Increased functional residual capacity", "Decreased oxygen consumption", "Higher serum bicarbonate"], "Progesterone drives ventilation, so PaCO2 falls to about 30 mmHg with renal compensation lowering bicarbonate. FRC falls about 20 percent and oxygen consumption rises, so desaturation is fast.");
+T("Obstetrics", -1.0, "First-line treatment of severe preeclampsia to prevent eclamptic seizures is:", ["Magnesium sulfate", "Phenytoin", "Diazepam", "Labetalol"], "Magnesium is the seizure prophylaxis of choice. Labetalol, hydralazine and nifedipine treat severe hypertension. Magnesium also potentiates neuromuscular blockers.");
+T("Obstetrics", -0.6, "Magnesium toxicity first causes:", ["Loss of deep tendon reflexes", "Respiratory arrest", "Cardiac arrest", "Seizures"], "Reflexes fade at about 7 to 10 mEq/L, respiratory depression at about 12, and cardiac arrest above about 25. Calcium gluconate is the antidote.");
+T("Obstetrics", -0.8, "Which uterotonic is contraindicated in a patient with preeclampsia?", ["Methylergonovine", "Oxytocin", "Carboprost", "Misoprostol"], "Methylergonovine causes vasoconstriction and severe hypertension. Carboprost is avoided in asthma because it causes bronchospasm.");
+T("Obstetrics", -0.3, "Which feature distinguishes amniotic fluid embolism from other causes of collapse during labor?", ["Sudden hypoxia and hypotension followed by coagulopathy", "Gradual onset over hours", "Fever before collapse", "Isolated seizures with normal oxygenation"], "AFE presents abruptly with respiratory distress, cardiovascular collapse and then DIC. Treatment is supportive, with A-OK (atropine, ondansetron, ketorolac) sometimes used.");
+T("Obstetrics", -1.2, "A pregnant patient needs nonobstetric surgery in the second trimester. The preferred plan for maintaining fetal well-being is:", ["Maintain maternal oxygenation, normocarbia and uterine perfusion", "Hyperventilate to a PaCO2 of 25 mmHg", "Avoid all volatile anesthetics", "Give prophylactic tocolytics to every patient"], "Fetal oxygenation depends on maternal oxygenation and uterine blood flow. Marked hyperventilation lowers uterine blood flow and shifts the maternal curve left.");
+T("Obstetrics", -0.5, "Which opioid in intrathecal doses for cesarean delivery provides the longest postoperative analgesia?", ["Preservative-free morphine", "Fentanyl", "Sufentanil", "Remifentanil"], "Hydrophilic morphine spreads rostrally and gives 12 to 24 hours of analgesia but needs monitoring for delayed respiratory depression.");
+T("Obstetrics", -0.1, "During labor epidural analgesia, the fetal heart rate drops with uterine hypertonus right after a combined spinal-epidural dose. The likely mechanism is:", ["A rapid fall in maternal catecholamines with unopposed oxytocin", "Local anesthetic transfer to the fetus", "Maternal hypothermia", "Direct opioid toxicity to the fetus"], "Fast analgesia lowers circulating epinephrine, removing beta-2 tocolysis. Treat with left displacement, fluids, a pressor if hypotensive and nitroglycerin or terbutaline if hypertonus persists.");
+T("Pediatrics", -1.8, "Compared with adults, the infant larynx is:", ["Higher, at about C3 to C4, with a floppy omega-shaped epiglottis", "Lower, at about C6", "Wider at the cricoid than at the cords", "Less anterior"], "The infant larynx is higher and more anterior. A Miller blade helps lift the long floppy epiglottis.");
+T("Pediatrics", -1.4, "Bradycardia during induction in an infant is most often caused by:", ["Hypoxemia", "Hypercarbia", "Hypothermia", "Opioids"], "Infant cardiac output depends on heart rate, and hypoxemia is the classic cause of bradycardia. Oxygenate first.");
+K("Pediatrics", -1.3, "Using the age-based formula (age/4) plus 4, what uncuffed tube internal diameter in mm would you choose for a 6-year-old?", 5.5, 0, "mm", "6/4 plus 4 = 5.5 mm uncuffed. Subtract about 0.5 mm for a cuffed tube.");
+T("Pediatrics", -0.7, "Which is the most common cause of perioperative cardiac arrest in children?", ["Cardiovascular causes such as hypovolemia from blood loss", "Anaphylaxis", "Malignant hyperthermia", "Local anesthetic toxicity"], "Registries show cardiovascular causes, especially hypovolemia from hemorrhage and transfusion-related hyperkalemia, lead, followed by respiratory events such as laryngospasm.");
+T("Pediatrics", -0.4, "Hyperkalemic cardiac arrest after succinylcholine in a young boy should raise concern for:", ["An undiagnosed myopathy such as Duchenne muscular dystrophy", "Pseudocholinesterase deficiency", "Asthma", "Down syndrome"], "This is the reason for the boxed warning against routine succinylcholine in children. Treat with calcium, insulin and glucose, bicarbonate and hyperventilation.");
+T("Pediatrics", -0.9, "In a neonate, minimum alveolar concentration of sevoflurane compared with a young adult is:", ["Higher", "Lower", "Equal", "Unmeasurable"], "MAC peaks in infants at about 1 to 6 months. Neonates' sevoflurane MAC is about 3.2 percent versus about 2 percent in adults.");
+T("Pediatrics", -0.2, "A 4-year-old with an upper respiratory infection 1 week ago has a mild cough and no fever. Compared with a well child, the main added risk under anesthesia is:", ["Laryngospasm and bronchospasm", "Malignant hyperthermia", "Postoperative delirium only", "Hypothermia"], "Airway reactivity stays elevated for several weeks after a URI. Many cases can proceed with care: avoid intubation when possible and minimize airway irritation.");
+T("Pediatrics", -1.0, "Pyloric stenosis typically causes which electrolyte pattern?", ["Hypochloremic, hypokalemic metabolic alkalosis", "Hyperchloremic metabolic acidosis", "Hyperkalemic metabolic acidosis", "Respiratory acidosis"], "Vomiting gastric acid causes alkalosis and chloride loss. It is a medical emergency, not a surgical one: correct fluids and electrolytes before surgery.");
+T("Older adult", -1.3, "With aging, which change is expected?", ["Decreased chest wall compliance and increased closing capacity", "Increased baroreceptor sensitivity", "Increased GFR", "Increased MAC"], "Closing capacity rises toward FRC, widening the A-a gradient. Baroreceptor response, GFR and MAC all fall with age.");
+T("Older adult", -0.6, "Postoperative delirium in older adults is best reduced by:", ["Avoiding benzodiazepines and anticholinergics and supporting sleep, glasses and hearing aids", "Routine haloperidol prophylaxis", "Deep anesthesia guided by a high BIS", "Physical restraints"], "Beers criteria drugs such as benzodiazepines and diphenhydramine raise the risk. Nonpharmacologic measures work best.");
+T("Cardiac", -1.0, "In aortic stenosis, which hemodynamic goal is most important?", ["Maintain sinus rhythm, normal to slow heart rate and preload, and avoid drops in SVR", "Lower afterload aggressively", "Keep heart rate high", "Limit preload"], "The hypertrophied ventricle needs preload, atrial kick and diastolic time. Hypotension causes ischemia that spirals into arrest. Phenylephrine treats drops in SVR.");
+T("Cardiac", -0.6, "For mitral regurgitation, hemodynamic goals include:", ["Slightly fast heart rate and lower afterload", "Slow heart rate and high afterload", "Raised SVR", "Low preload"], "Faster rates and lower SVR favor forward flow over regurgitant flow. Mitral stenosis is the opposite: slow rate to allow filling.");
+T("Cardiac", -0.3, "In hypertrophic obstructive cardiomyopathy, which drug worsens outflow obstruction?", ["Nitroglycerin", "Phenylephrine", "Esmolol", "Intravenous fluids"], "Reduced preload, reduced afterload, tachycardia and higher contractility worsen dynamic obstruction. Fluids, phenylephrine and beta blockers help.");
+T("Cardiac", -0.1, "After separation from cardiopulmonary bypass, protamine may cause which reaction?", ["Pulmonary hypertension and right heart failure", "Isolated hypertension", "Seizures", "Hyperkalemia"], "Protamine reactions range from hypotension from fast injection to anaphylaxis and catastrophic pulmonary vasoconstriction. Fish allergy, NPH insulin use and vasectomy raise the risk.");
+T("Cardiac", -0.8, "Activated clotting time is used during cardiopulmonary bypass to monitor:", ["Heparin effect", "Platelet function", "Fibrinogen level", "Warfarin effect"], "An ACT over about 400 to 480 seconds is typical before going on bypass. Heparin resistance may need antithrombin.");
+T("Thoracic", -1.2, "During one-lung ventilation, hypoxemia is mainly due to:", ["Shunt through the nonventilated lung", "Dead space in the ventilated lung", "Hypoventilation", "Diffusion impairment"], "Blood still flows through the collapsed lung. Hypoxic pulmonary vasoconstriction lowers that shunt. Apply CPAP to the nonventilated lung, PEEP to the ventilated lung, or clamp the PA if needed.");
+T("Thoracic", -0.7, "A left double-lumen tube is often preferred over a right one because:", ["The right upper lobe bronchus arises close to the carina and is easily occluded", "The left main bronchus is shorter", "It is easier to place blindly on the right", "The right lung is smaller"], "The right upper lobe takeoff is about 1.5 to 2 cm from the carina, so a right DLT must align a side slot with it. Confirm with fiberoptic bronchoscopy.");
+T("Thoracic", -0.2, "A patient with an anterior mediastinal mass is most at risk of airway collapse during:", ["Induction with loss of spontaneous ventilation and muscle tone", "Awake sitting position", "Spontaneous breathing under local anesthesia", "Emergence in the sitting position"], "Losing tone and switching to positive pressure can let the mass compress the trachea or heart. Keep spontaneous ventilation, have rigid bronchoscopy and ECMO ready.");
+T("Neurosurgery", -1.1, "To lower intracranial pressure acutely during craniotomy, which step is appropriate?", ["Elevate the head and give mannitol", "Give nitroprusside", "Use high-dose volatile anesthetic", "Lower the head below the heart"], "Head elevation, osmotic diuresis, brief hyperventilation, propofol and CSF drainage lower ICP. Vasodilators and high-dose volatiles raise it.");
+T("Neurosurgery", -0.6, "Sitting craniotomy places the patient at highest risk of:", ["Venous air embolism", "Malignant hyperthermia", "Fat embolism", "Bronchospasm"], "Veins above the heart sit at negative pressure and entrain air. Precordial Doppler and TEE are the most sensitive monitors, with a sudden fall in ETCO2 a later sign.");
+T("Neurosurgery", -0.1, "During somatosensory evoked potential monitoring, which anesthetic agent depresses signals most?", ["Volatile agents above about 0.5 to 1 MAC", "Remifentanil", "Ketamine", "Etomidate"], "Volatiles and nitrous oxide reduce amplitude and raise latency. Etomidate and ketamine can increase amplitude. TIVA is common for motor evoked potentials.");
+T("Trauma", -1.0, "In hemorrhagic shock before surgical control, the usual target for systolic blood pressure without head injury is about:", ["80 to 90 mmHg", "120 to 140 mmHg", "Above 150 mmHg", "50 to 60 mmHg"], "Permissive hypotension limits further bleeding until control. With traumatic brain injury, higher pressures are needed to protect cerebral perfusion.");
+T("Trauma", -0.5, "In massive transfusion for trauma, current practice favors which ratio of plasma to platelets to red cells?", ["About 1:1:1", "1:1:4", "No plasma until labs return", "4:1:1"], "Balanced ratios close to whole blood reduce early death from hemorrhage. Add TXA within 3 hours of injury and viscoelastic testing when available.");
+T("Trauma", -0.2, "Which burn patient finding most strongly suggests the need for early intubation?", ["Hoarseness and stridor after a closed-space fire", "Burns to the lower legs only", "Singed eyebrows alone with normal voice", "A 10% burn on the back"], "Signs of inhalation injury mean airway swelling will worsen over hours. Secure the airway early. Succinylcholine is safe in the first 24 hours but not afterward.");
+T("Ambulatory", -0.9, "Obstructive sleep apnea patients having ambulatory surgery are best managed by:", ["Using regional techniques and multimodal analgesia to reduce opioids", "Giving long-acting opioids for comfort before discharge", "Discharging immediately after extubation", "Deep sedation without airway monitoring"], "OSA patients are sensitive to opioids and sedatives. Minimize opioids, use CPAP if available and have a lower threshold for monitored admission.");
+T("Ophthalmic", -0.8, "Traction on the extraocular muscles during strabismus surgery may cause:", ["Bradycardia from the oculocardiac reflex", "Tachycardia from sympathetic surge", "Hypertension from catecholamine release", "Hyperthermia"], "The trigeminal afferent and vagal efferent reflex causes bradycardia or asystole. Ask the surgeon to stop, then give atropine or glycopyrrolate if it persists.");
+T("Ophthalmic", -0.3, "In a patient with an intraocular gas bubble such as sulfur hexafluoride, nitrous oxide must be avoided because it:", ["Expands the bubble and raises intraocular pressure", "Causes retinal toxicity", "Increases bleeding", "Prolongs neuromuscular block"], "N2O diffuses into the bubble faster than the gas leaves. Avoid N2O for days to weeks depending on the gas used.");
+T("ENT", -0.7, "A patient bleeding after tonsillectomy should be treated as having:", ["A full stomach with swallowed blood and hypovolemia", "A normal airway with no aspiration risk", "Likely malignant hyperthermia", "A dry airway"], "Use rapid sequence induction with suction ready, restore volume and expect a difficult view from blood.");
+T("Laparoscopy", -1.0, "CO2 pneumoperitoneum commonly causes:", ["Raised SVR and lower venous return with higher PaCO2", "Lower SVR and lower PaCO2", "Higher FRC", "Lower peak airway pressure"], "Insufflation raises abdominal pressure, compresses the vena cava, raises SVR and absorbs CO2. Compliance falls and endobronchial intubation can occur as the diaphragm rises.");
+T("Laparoscopy", -0.4, "Sudden hypotension, hypoxemia and a mill-wheel murmur during laparoscopic insufflation suggest:", ["Gas embolism", "Vasovagal reaction", "Pneumothorax without embolism", "Anaphylaxis"], "Stop insufflation, release the pneumoperitoneum, give 100 percent oxygen, place the patient left side down and head down, and support circulation.");
+T("Obesity", -1.1, "Rocuronium and succinylcholine for an obese patient should be dosed using:", ["Rocuronium by ideal body weight and succinylcholine by total body weight", "Both by total body weight", "Both by ideal body weight", "Both by lean body weight plus 40%"], "Hydrophilic nondepolarizers distribute mainly in lean tissue. Succinylcholine is dosed to total weight because pseudocholinesterase activity rises with obesity.");
+T("Obesity", -0.6, "For induction in a morbidly obese patient, which position improves preoxygenation and laryngoscopy?", ["Ramped, head-elevated position aligning the ear with the sternal notch", "Flat supine", "Trendelenburg", "Left lateral decubitus"], "The ramped position raises FRC, extends safe apnea time and improves the laryngoscopic view.");
+T("Renal and hepatic disease", -0.9, "Which neuromuscular blocker is the best choice in a patient with end-stage renal and hepatic disease?", ["Cisatracurium", "Pancuronium", "Vecuronium", "Rocuronium"], "Cisatracurium relies on Hofmann elimination, independent of organ function. Pancuronium is mostly renally cleared and lasts much longer in renal failure.");
+T("Renal and hepatic disease", -0.3, "In hepatorenal syndrome, which feature is typical?", ["Low urine sodium with no structural kidney damage", "High urine sodium and casts", "Large proteinuria", "Kidney biopsy showing glomerulonephritis"], "HRS is functional renal vasoconstriction in advanced liver disease. Kidneys transplanted from such patients often recover.");
+T("Endocrine", -1.2, "A patient with a pheochromocytoma should receive which drug class first before surgery?", ["Alpha blockade such as phenoxybenzamine", "Beta blockade alone", "Diuretics", "Calcium supplements"], "Beta blockade without alpha blockade leaves alpha vasoconstriction unopposed and can trigger a crisis. Start alpha blockade 10 to 14 days before surgery, then add a beta blocker for tachycardia.");
+T("Endocrine", -0.7, "Thyroid storm during surgery is treated with:", ["Beta blockade, antithyroid drugs, steroids and cooling", "Dantrolene as the main treatment", "Levothyroxine", "Vasopressin alone"], "Esmolol or propranolol controls the adrenergic response. Propylthiouracil or methimazole, then iodine, and hydrocortisone follow. Dantrolene is for MH.");
+T("Endocrine", -0.2, "A patient who took prednisone 20 mg daily for 6 months is hypotensive and unresponsive to fluids and pressors after induction. Consider:", ["Adrenal insufficiency, treated with hydrocortisone", "Malignant hyperthermia", "Anaphylaxis only", "Hypercalcemia"], "Chronic steroid use suppresses the HPA axis. Stress-dose hydrocortisone, for example 100 mg IV, can reverse refractory hypotension.");
+T("Endocrine", -0.9, "A diabetic patient taking insulin glargine is scheduled for morning surgery. The usual plan is:", ["Give a reduced basal dose, about 75 to 80%, the night before or morning of surgery", "Hold all insulin for 24 hours", "Give the full dose plus extra short-acting insulin", "Switch to oral agents the day before"], "Basal insulin prevents ketosis. Reducing the dose limits hypoglycemia while fasting. Check glucose before and during surgery.");
+T("Special populations", -0.5, "A patient with myasthenia gravis is expected to be:", ["Resistant to succinylcholine and sensitive to nondepolarizers", "Sensitive to succinylcholine and resistant to nondepolarizers", "Normally responsive to both", "Resistant to both"], "Fewer acetylcholine receptors mean less effect from depolarization and exaggerated response to nondepolarizers. Use small doses with quantitative monitoring, or avoid them.");
+T("Special populations", -0.1, "Lambert-Eaton myasthenic syndrome differs from myasthenia gravis because patients are:", ["Sensitive to both depolarizing and nondepolarizing blockers, with weakness that improves with activity", "Resistant to both blockers", "Unaffected by blockers", "Helped by anticholinesterases as their main therapy"], "LEMS reduces presynaptic calcium-dependent acetylcholine release. It is often linked to small cell lung cancer.");
+T("Special populations", -0.8, "In a patient with sickle cell disease, which condition is most likely to trigger a crisis perioperatively?", ["Hypoxemia, acidosis, dehydration or hypothermia", "Hyperoxia", "Mild hypervolemia", "Normothermia"], "These promote sickling. Keep patients warm, well oxygenated and hydrated, and treat pain. Preoperative transfusion to a hemoglobin of about 10 g/dL is often used for major surgery.");
+T("Special populations", -0.4, "Spinal cord injury at T4 one year ago. During cystoscopy the patient becomes severely hypertensive with bradycardia. The diagnosis is:", ["Autonomic dysreflexia", "Malignant hyperthermia", "Spinal shock", "Neurogenic shock"], "Injuries at or above T6 allow unchecked sympathetic reflexes below the lesion. Deepen anesthesia, remove the stimulus and give a fast-acting vasodilator.");
+T("Pain management", -0.6, "Complex regional pain syndrome of the arm is often treated with which interventional block?", ["Stellate ganglion block", "Celiac plexus block", "Superior hypogastric block", "Ganglion impar block"], "The stellate ganglion carries sympathetic supply to the head, neck and arm. Successful block causes Horner syndrome and a warm hand.");
+T("Pain management", -0.2, "A celiac plexus neurolytic block is used mainly for:", ["Pain from pancreatic cancer", "Pelvic cancer pain", "Lower extremity CRPS", "Rectal pain"], "The celiac plexus carries upper abdominal visceral pain. Orthostatic hypotension and diarrhea are common side effects.");
+T("Obstetrics", -1.6, "The most common cause of severe postpartum hemorrhage is:", ["Uterine atony", "Placenta accreta", "Retained placenta", "Coagulopathy"], "Atony causes most postpartum hemorrhage. Treat with uterine massage, oxytocin, then methylergonovine, carboprost or misoprostol, and TXA.");
+T("Pediatrics", -1.6, "In a 1-year-old, the estimated blood volume is about:", ["75 to 80 mL/kg", "50 mL/kg", "100 to 110 mL/kg", "60 mL/kg"], "Estimated blood volume: premature 90 to 100, term neonate 80 to 90, infant 75 to 80, adult man 70 to 75, adult woman 65 mL/kg.");
+T("Geriatric pharmacology", -0.9, "Older adults usually need a lower induction dose of propofol mainly because of:", ["A smaller central volume and slower clearance with greater sensitivity", "Faster metabolism", "Higher cardiac output", "Lower protein binding only"], "Age reduces volume of distribution and clearance and raises brain sensitivity. Reduce the dose and inject more slowly.");
+QS.push(...BANK);
 const qById = id => QS.find(q => q.id === id);
 
 const PROFILE_ABOUT = [
@@ -631,8 +867,9 @@ const NCE_DATE = new Date('2026-12-29T09:00:00');
 /* ---------- Stored progress (this browser only) ---------- */
 const KEY = 'ether-education-v1';
 const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-store.answered ??= 0; store.byDom ??= {}; store.correct ??= 0; store.mocks ??= []; store.lessons ??= [];
-const logAnswer = (dom, ok, mock) => { const d = store.byDom[dom] ??= {}; const [n, c] = mock ? ['mn', 'mc'] : ['n', 'c']; d[n] = (d[n] || 0) + 1; if (ok) d[c] = (d[c] || 0) + 1; };
+store.answered ??= 0; store.live ??= {}; delete store.byDom; store.correct ??= 0; store.mocks ??= []; store.lessons ??= [];
+// Live answers feed the pass likelihood, grouped by domain, difficulty and whether they came from the Practice NCE.
+const logAnswer = (dom, ok, mock, b) => { const key = `${dom}|${(b ?? -1).toFixed(1)}|${mock ? 'm' : ''}`, g = store.live[key] ??= [0, 0]; g[0]++; if (ok) g[1]++; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 
 // NCE content outline (NBCRNA, 2025-2026), one lesson per numbered topic.
@@ -818,45 +1055,64 @@ const THUMBS = {
 const thumb = id => `<span class="thumb" style="color:var(--steel)">${THUMBS[id] || ''}</span>`;
 
 /* ---------- Pass likelihood model ---------- */
+// Calibrated to the NBCRNA 2025 annual NCE and SEE report: CY2025 first-time candidates scored a mean of 496.6 (SD 42.0)
+// and 90.5% passed. NBCRNA does not publish the cut score, so the passing line is inferred from those two facts.
+const NCE_REPORT = {
+  mean: 496.6, sd: 42.0, passRate: 0.905, n: 3294,
+  dom: { bs: [495.1, 62.3], eq: [501.2, 58.2], gp: [498.4, 49.1], sp: [498.7, 54.9] }
+};
+const invPhi = p => { // Acklam's approximation
+  const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924],
+    b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857],
+    c = [-0.00778489400243029, -0.322396458041136, -2.40076964497838, -2.54973253934373, 4.37466414146497, 2.93816398269878],
+    d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
+  if (p < 0.02425) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 0.97575) return -invPhi(1 - p);
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+};
+// Ability scale: 0 = average first-time candidate, 1 = one SD of NCE scores.
+const PASS_CUT = invPhi(1 - NCE_REPORT.passRate);                 // about -1.31
+const PASS_SCORE = Math.round(NCE_REPORT.mean + NCE_REPORT.sd * PASS_CUT); // about 442
+const toScaled = th => Math.round(NCE_REPORT.mean + NCE_REPORT.sd * th);
 // NCE share of each domain. Placeholder until confirmed: the content outline PDF gives 20/20/35/25 in one place and an even 25% in another.
 const DOM_WEIGHT = { bs: 0.20, eq: 0.20, gp: 0.35, sp: 0.25 };
-// Sample answer history: answers grouped by item difficulty (b, in logits; -1 easy, 0 medium, 1 hard).
-// mock: true means timed Mock NCE answers, which count 1.5 times.
+// Sample answer history: answers grouped by item difficulty b on the scale above. mock: true marks timed Practice NCE answers.
 const HISTORY = {
-  bs: [{ b: -1, n: 110, c: 99 }, { b: 0, n: 160, c: 124 }, { b: 1, n: 80, c: 47 }, { b: 0.3, n: 30, c: 18, mock: true }],
-  eq: [{ b: -1, n: 70, c: 51 }, { b: 0, n: 110, c: 54 }, { b: 1, n: 55, c: 17 }, { b: 0.3, n: 25, c: 11, mock: true }],
-  gp: [{ b: -1, n: 115, c: 98 }, { b: 0, n: 175, c: 120 }, { b: 1, n: 75, c: 36 }, { b: 0.3, n: 35, c: 20, mock: true }],
-  sp: [{ b: -1, n: 62, c: 51 }, { b: 0, n: 110, c: 66 }, { b: 1, n: 52, c: 23 }, { b: 0.3, n: 20, c: 12, mock: true }]
+  bs: [{ b: -2.5, n: 110, c: 99 }, { b: -1.5, n: 160, c: 124 }, { b: -0.5, n: 80, c: 47 }, { b: -1.2, n: 30, c: 18, mock: true }],
+  eq: [{ b: -2.5, n: 70, c: 51 }, { b: -1.5, n: 110, c: 54 }, { b: -0.5, n: 55, c: 17 }, { b: -1.2, n: 25, c: 11, mock: true }],
+  gp: [{ b: -2.5, n: 115, c: 98 }, { b: -1.5, n: 175, c: 120 }, { b: -0.5, n: 75, c: 36 }, { b: -1.2, n: 35, c: 20, mock: true }],
+  sp: [{ b: -2.5, n: 62, c: 51 }, { b: -1.5, n: 110, c: 66 }, { b: -0.5, n: 52, c: 23 }, { b: -1.2, n: 20, c: 12, mock: true }]
 };
-const PASS_CUT = 0.45;     // ability needed to pass, in logits. A best guess until real NCE results calibrate it.
-const EXAM_NOISE = 0.35;   // day-of-exam spread in logits (one exam form, one sitting)
+const PREDICT_NOISE = 0.5; // how far a practice estimate can miss the real exam, in SD units (a guess until users report results)
 const MOCK_WEIGHT = 1.5;
 const LIKELY = 70, BORDER = 40;
 const sigm = z => 1 / (1 + Math.exp(-z));
 const phi = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
-// Rasch ability per domain: maximum a posteriori with a N(0, 1) prior, so a domain with few answers stays near average and carries a wide error.
-function domainAbility(groups) {
+// Rasch ability: maximum a posteriori with a N(0, 1) prior (the first-time candidate population),
+// so a domain with few answers stays near average and carries a wide error.
+function abilityMAP(groups) {
   let th = 0, info = 1;
-  for (let k = 0; k < 25; k++) {
+  for (let k = 0; k < 30; k++) {
     let g = -th; info = 1;
-    groups.forEach(q => { const w = q.mock ? MOCK_WEIGHT : 1, p = sigm(th - q.b); g += w * (q.c - q.n * p); info += w * q.n * p * (1 - p); });
-    th += g / info; if (Math.abs(g / info) < 1e-6) break;
+    groups.forEach(q => { const w = q.mock ? MOCK_WEIGHT : (q.w || 1), p = sigm(th - q.b); g += w * (q.c - q.n * p); info += w * q.n * p * (1 - p); });
+    const step = Math.max(-1, Math.min(1, g / info)); th += step; if (Math.abs(step) < 1e-6) break;
   }
   return { th, se: 1 / Math.sqrt(info), n: groups.reduce((s, q) => s + q.n, 0) };
 }
 function liveGroups(k) {
-  const d = (store.byDom || {})[k] || {};
-  return [{ b: 0, n: d.n || 0, c: d.c || 0 }, { b: 0.3, n: d.mn || 0, c: d.mc || 0, mock: true }].filter(q => q.n);
+  return Object.entries(store.live || {}).filter(([key]) => key.split('|')[0] === k)
+    .map(([key, [n, c]]) => { const [, b, m] = key.split('|'); return { b: +b, n, c, mock: m === 'm' }; });
 }
 function passModel(hist) {
   const doms = {};
   let th = 0, v = 0;
-  ORDER.forEach(k => { const a = domainAbility(hist[k]); doms[k] = a; th += DOM_WEIGHT[k] * a.th; v += (DOM_WEIGHT[k] * a.se) ** 2; });
-  const se = Math.sqrt(v), at = t => Math.round(100 * phi((t - PASS_CUT) / Math.sqrt(se * se + EXAM_NOISE ** 2)));
-  const p = at(th), lo = at(th - 1.28 * se), hi = at(th + 1.28 * se);
+  ORDER.forEach(k => { const a = abilityMAP(hist[k]); doms[k] = a; th += DOM_WEIGHT[k] * a.th; v += (DOM_WEIGHT[k] * a.se) ** 2; });
+  const se = Math.sqrt(v), at = t => Math.round(100 * phi((t - PASS_CUT) / Math.sqrt(se * se + PREDICT_NOISE ** 2)));
+  const p = Math.min(99, Math.max(1, at(th))), lo = Math.min(99, Math.max(1, at(th - 1.28 * se))), hi = Math.min(99, Math.max(1, at(th + 1.28 * se)));
   const label = p >= LIKELY ? 'Likely' : p >= BORDER ? 'Borderline' : 'Not yet';
   const n = ORDER.reduce((s, k) => s + doms[k].n, 0);
-  return { p, lo, hi, label, doms, n, se };
+  return { p, lo, hi, label, doms, n, se, th, score: toScaled(th), scoreLo: toScaled(th - 1.28 * se), scoreHi: toScaled(th + 1.28 * se) };
 }
 const currentHistory = () => Object.fromEntries(ORDER.map(k => [k, HISTORY[k].concat(liveGroups(k))]));
 // Weekly snapshots for the trend: earlier weeks had fewer answers and lower accuracy (sample data).
@@ -866,11 +1122,169 @@ function passTrend(weeks = 10) {
     const back = weeks - 1 - i, f = 0.25 + 0.75 * i / (weeks - 1);
     out.push(passModel(Object.fromEntries(ORDER.map(k => [k, HISTORY[k].map(q => {
       const n = Math.max(1, Math.round(q.n * f));
-      return { ...q, n, c: Math.max(0, Math.round(n * (q.c / q.n - 0.012 * back))) };
+      return { ...q, n, c: Math.max(0, Math.round(n * (q.c / q.n - 0.02 * back))) };
     })]))));
   }
   out.push(passModel(currentHistory()));
   return out;
+}
+
+/* ---------- Adaptive Practice NCE ----------
+   Mirrors the NCE rules in the NBCRNA candidate handbook: 100 to 170 questions, of which 30 are unscored pretest items
+   placed at unpredictable points; 70 to 140 scored items; 3 hours; no skipping and no going back. After each answer the
+   ability estimate is updated and the next item is chosen to fit it. The test stops once the estimate clears the passing
+   standard with 95% confidence (from 100 questions on), or at 170. Out of time with fewer than 100 answered is a fail. */
+const CAT = { minScored: 70, maxScored: 140, pretest: 30, secs: 3 * 60 * 60, z: 1.96 };
+const CAT_KEY = 'ether-education-cat';
+const catSave = () => { try { if (cat) localStorage.setItem(CAT_KEY, JSON.stringify({ start: cat.start, slots: cat.slots, seq: cat.seq, cur: cat.cur, pick: cat.pick })); else localStorage.removeItem(CAT_KEY); } catch {} };
+let cat = (() => { try { const s = JSON.parse(localStorage.getItem(CAT_KEY)); return s && s.seq ? { ...s, done: null } : null; } catch { return null; } })();
+let catTimer = null;
+const catLeft = () => Math.max(0, CAT.secs - Math.floor((Date.now() - cat.start) / 1000));
+const catScored = () => cat.seq.filter(s => !s.pre);
+function catEstimate(items) {
+  return abilityMAP(items.map(s => ({ b: qById(s.id).b, n: 1, c: s.ok ? 1 : 0 })));
+}
+function catPickNext() {
+  const used = new Set(cat.seq.map(s => s.id)), pos = cat.seq.length;
+  const pool = QS.filter(q => !used.has(q.id));
+  if (cat.slots.includes(pos)) { const q = pool[Math.floor(Math.random() * pool.length)]; return { id: q.id, pre: true }; }
+  const sc = catScored(), est = catEstimate(sc);
+  // Content balance: the domain furthest below its NCE share goes next.
+  const have = k => sc.filter(s => qById(s.id).dom === k).length;
+  const doms = ORDER.slice().sort((a, b) => (DOM_WEIGHT[b] * (sc.length + 1) - have(b)) - (DOM_WEIGHT[a] * (sc.length + 1) - have(a)));
+  for (const k of doms) {
+    const cand = pool.filter(q => q.dom === k).sort((a, b) => Math.abs(a.b - est.th) - Math.abs(b.b - est.th));
+    if (cand.length) { const q = cand[Math.floor(Math.random() * Math.min(4, cand.length))]; return { id: q.id, pre: false }; }
+  }
+  return null;
+}
+function startCat() {
+  const slots = shuffle([...Array(CAT.minScored + CAT.pretest).keys()]).slice(0, CAT.pretest).sort((a, b) => a - b);
+  cat = { start: Date.now(), slots, seq: [], cur: null, pick: null, done: null };
+  cat.cur = catPickNext(); catSave(); runCatTimer();
+  location.hash = '#cat/run';
+}
+function runCatTimer() {
+  clearInterval(catTimer);
+  catTimer = setInterval(() => {
+    if (!cat || cat.done) { clearInterval(catTimer); return; }
+    const r = catLeft(), el = $('#cat-timer');
+    if (el) { el.textContent = fmtHMS(r); el.classList.toggle('low', r <= 600); }
+    if (r === 0) finishCat('time');
+  }, 1000);
+}
+const fmtHMS = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+function catSubmit() {
+  const q = qById(cat.cur.id), ok = isCorrect({ q }, cat.pick);
+  cat.seq.push({ id: q.id, pre: cat.cur.pre, pick: cat.pick, ok });
+  cat.pick = null;
+  const sc = catScored(), est = catEstimate(sc);
+  if (!cat.cur.pre) logAnswer(q.dom, ok, true, q.b);
+  store.answered++; if (ok) store.correct++; save();
+  const lo = est.th - CAT.z * est.se, hi = est.th + CAT.z * est.se;
+  if (sc.length >= CAT.minScored && cat.seq.length >= CAT.minScored + CAT.pretest && (lo > PASS_CUT || hi < PASS_CUT)) return finishCat('confident');
+  if (sc.length >= CAT.maxScored) return finishCat('max');
+  cat.cur = catPickNext();
+  if (!cat.cur) return finishCat('max');
+  catSave(); drawCat(); window.scrollTo(0, 0);
+}
+function finishCat(why) {
+  clearInterval(catTimer);
+  const sc = catScored(), est = catEstimate(sc), total = cat.seq.length;
+  const pass = why === 'time' && total < CAT.minScored + CAT.pretest ? false : est.th > PASS_CUT;
+  const dom = Object.fromEntries(ORDER.map(k => {
+    const a = catEstimate(sc.filter(s => qById(s.id).dom === k)), [m, sd] = NCE_REPORT.dom[k];
+    return [k, { score: Math.round(m + sd * a.th), n: sc.filter(s => qById(s.id).dom === k).length, c: sc.filter(s => qById(s.id).dom === k && s.ok).length }];
+  }));
+  cat.done = { why, pass, total, scored: sc.length, score: toScaled(est.th), lo: toScaled(est.th - CAT.z * est.se), hi: toScaled(est.th + CAT.z * est.se), dom, secs: Math.min(CAT.secs, Math.floor((Date.now() - cat.start) / 1000)) };
+  store.mocks.push({ kind: 'cat', pass, scaled: cat.done.score, n: total, score: Math.round(sc.filter(s => s.ok).length / Math.max(1, sc.length) * 100), at: Date.now() }); save();
+  const finished = cat; cat = null; catSave(); cat = finished;
+  location.hash = '#cat/results';
+}
+function drawCat() {
+  const root = $('#run-root'), q = qById(cat.cur.id), pick = cat.pick;
+  if (!cat.order || cat.order.id !== q.id) cat.order = { id: q.id, o: q.type === 'calc' ? [] : shuffle(q.opts.map((_, i) => i)) };
+  let body;
+  if (q.type === 'calc') body = `<div class="calc"><input id="calc" type="number" inputmode="decimal" step="any" aria-label="Your answer in ${esc(q.unit)}" value="${hasPick(pick) ? esc(pick) : ''}"><span>${esc(q.unit)}</span></div>`;
+  else body = `<div class="opts" role="group" aria-label="Answer choices">${cat.order.o.map((orig, pos) => {
+    const sel = q.type === 'multi' ? (pick || []).includes(orig) : pick === orig;
+    return `<button type="button" class="opt" data-o="${orig}" aria-pressed="${sel}"><span class="l">${LETTERS[pos]}</span><span>${esc(q.opts[orig])}</span><span class="tag"></span></button>`;
+  }).join('')}</div>`;
+  const instr = q.type === 'multi' ? `Select ${q.pick}.` : q.type === 'calc' ? 'Type a number.' : 'Select one.';
+  const r = catLeft();
+  root.innerHTML = `
+    <div class="qhead"><span class="k">PRACTICE NCE · QUESTION ${cat.seq.length + 1}</span><span class="timer${r <= 600 ? ' low' : ''}" id="cat-timer" aria-label="Time remaining">${fmtHMS(r)}</span></div>
+    <div class="qdom">${esc(DOMAINS[q.dom].short)}</div>
+    <p class="stem" id="stem">${esc(q.stem)}</p>
+    <p class="instr">${instr}</p>
+    ${body}
+    <div class="qfoot"><span class="hint">Submitting is final. Like the NCE, you cannot skip, go back or flag a question. The test ends on its own between 100 and 170 questions.</span>
+      <button type="button" class="btn" id="cat-submit" ${hasPick(pick) ? '' : 'disabled'}>SUBMIT ANSWER</button></div>`;
+  root.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    const o = +b.dataset.o;
+    if (q.type === 'multi') { const cur = new Set(cat.pick || []); if (cur.has(o)) cur.delete(o); else { if (cur.size >= q.pick) cur.delete([...cur][0]); cur.add(o); } cat.pick = [...cur]; }
+    else cat.pick = o;
+    catSave(); drawCat(); const again = root.querySelector(`.opt[data-o="${o}"]`); if (again) again.focus();
+  }));
+  const calc = $('#calc');
+  if (calc) {
+    calc.addEventListener('input', () => { cat.pick = calc.value; catSave(); $('#cat-submit').disabled = !hasPick(calc.value); });
+    calc.addEventListener('keydown', e => { if (e.key === 'Enter' && hasPick(calc.value)) catSubmit(); });
+    calc.focus();
+  }
+  $('#cat-submit').addEventListener('click', () => { if (hasPick(cat.pick)) catSubmit(); });
+}
+function drawCatResults() {
+  const root = $('#run-root'), d = cat.done, items = cat.seq.map(s => prepare(qById(s.id))), picks = cat.seq.map(s => s.pick);
+  const endNote = { confident: `Your estimate cleared the passing standard with 95% confidence after ${d.total} questions.`, max: 'You reached the 170-question maximum, so the result follows your final estimate.', time: d.total < CAT.minScored + CAT.pretest ? `Time ran out after ${d.total} questions. Like the NCE, fewer than 100 completed questions is a fail.` : `Time ran out after ${d.total} questions, so the result follows your final estimate.` }[d.why];
+  const report = d.pass
+    ? `<p class="lead" style="margin:0">On the real NCE, a passing candidate gets a pass notice with no score.</p>`
+    : `<p class="lead" style="margin:0">On the real NCE, a failing candidate gets a total scaled score and four diagnostic scores, not the number correct. Yours:</p>
+      <div class="kv run-kv" style="margin-top:16px"><span class="k">Total scaled score<b>Estimated passing line ${PASS_SCORE}</b></span><span class="v num">${d.score}</span></div>
+      ${ORDER.map(k => `<div class="kv"><span class="k">${esc(DOMAINS[k].name)}</span><span class="v num"${d.dom[k].score < PASS_SCORE ? ' style="color:var(--amber)"' : ''}>${d.dom[k].score}</span></div>`).join('')}`;
+  root.innerHTML = `
+    <div class="qhead"><span class="k">PRACTICE NCE · RESULT</span><span class="r">${d.total} questions · ${fmtHMS(d.secs)} used</span></div>
+    <div class="result-top" style="margin-top:28px"><span class="big"${d.pass ? '' : ' style="color:var(--amber)"'}>${d.pass ? 'PASS' : 'FAIL'}</span>
+      <p>${esc(endNote)}</p></div>
+    <section style="margin:8px 0 32px">${report}</section>
+    <h2 class="col-head" style="padding-top:8px">Practice Details</h2>
+    <p class="note" style="padding-top:0">The NCE stops at the result above. These extras are here to help you study.</p>
+    <div class="kv run-kv"><span class="k">Projected NCE score<b>95% range ${d.lo} to ${d.hi}</b></span><span class="v num">${d.score}</span></div>
+    <div class="kv run-kv"><span class="k">Scored questions<b>Plus ${d.total - d.scored} unscored pretest</b></span><span class="v num">${d.scored}</span></div>
+    <div style="margin:8px 0 28px">${ORDER.map(k => {
+      const x = d.dom[k], pct = x.n ? Math.round(x.c / x.n * 100) : 0, weak = pct < THRESHOLD;
+      return `<div class="domain${weak ? ' weak' : ''}"><span class="name">${esc(DOMAINS[k].short)}</span><span class="score">${x.c}/${x.n}</span><div class="bar"><i data-w="${pct}"></i></div></div>`;
+    }).join('')}</div>
+    <h2 class="col-head" style="padding-top:8px">Review</h2>
+    <p class="note" style="padding-top:0">Pretest questions are marked. They did not count toward your result.</p>
+    ${reviewList(items, picks)}
+    <div class="qfoot"><a class="all" href="#home" style="padding-top:0">Back to home</a><a class="btn" href="#questions/cat">DONE</a></div>`;
+  root.querySelectorAll('.review li').forEach((li, k) => { if (cat.seq[k].pre) li.querySelector('button > span:nth-child(2)').insertAdjacentHTML('afterbegin', '<span class="pre">Pretest</span> '); });
+  wireReview(root); animateBars(root);
+}
+function catPanel() {
+  const hist = store.mocks.filter(x => x.kind === 'cat').slice(-4).reverse(), live = cat && !cat.done;
+  return `<div class="mock-panel">
+    <div>
+      <p class="lead">A full-length adaptive exam built to the NCE's rules. Each answer updates your ability estimate, and the next question is picked to match it.</p>
+      <ul class="rules">
+        <li><span>Questions</span><span class="v">100 to 170: 70 to 140 scored plus 30 unscored pretest questions mixed in</span></li>
+        <li><span>Time</span><span class="v">3 hours</span></li>
+        <li><span>Ends</span><span class="v">Once your estimate is clearly above or below the passing standard (95% confidence), or at 170</span></li>
+        <li><span>Out of time</span><span class="v">Under 100 answered is a fail. Otherwise it follows your estimate</span></li>
+        <li><span>Skipping, going back, flagging</span><span class="v">Not allowed</span></li>
+        <li><span>Content</span><span class="v">Balanced across the four domains by their NCE share</span></li>
+        <li><span>Result</span><span class="v">Pass or fail. A score report only on a fail, like the NCE</span></li>
+      </ul>
+      ${live ? `<a class="btn" href="#cat/run">RESUME, ${fmtHMS(catLeft())} LEFT</a>` : `<button type="button" class="btn" data-cat="start">START PRACTICE NCE</button>`}
+      <p class="note">The clock keeps running if you leave, as it would at the testing center. Questions are original Ether Education items, and their difficulty values are our estimates. The passing line (${PASS_SCORE}) is inferred from NBCRNA's 2025 report: first-time candidates averaged 497 with SD 42, and 90.5% passed.</p>
+    </div>
+    <div class="history">
+      <h3 class="col-head">Your Attempts</h3>
+      ${hist.length ? hist.map(x => `<div class="kv"><span class="k">${new Date(x.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}<b>${x.n} questions</b></span><span class="v"${x.pass ? '' : ' style="color:var(--amber)"'}>${x.pass ? 'Pass' : 'Fail'}</span></div>`).join('')
+        : `<p class="note" style="padding-top:0">None yet. Results are saved in this browser only.</p>`}
+    </div>
+  </div>`;
 }
 
 /* ---------- Home ---------- */
@@ -893,8 +1307,7 @@ function renderHome() {
     </div>`;
   }).join('');
   const tr = passTrend(), drag = ORDER.slice().sort((a, b) => DOM_WEIGHT[a] * pm.doms[a].th - DOM_WEIGHT[b] * pm.doms[b].th)[0];
-  const thin = ORDER.slice().sort((a, b) => pm.doms[b].se - pm.doms[a].se)[0];
-  $('#ring-note').textContent = `Built from all ${pm.n.toLocaleString()} answers. Hard questions count more than easy ones, each domain counts by its share of the NCE, and Mock NCE answers count 1.5 times. ${DOMAINS[drag].short} pulls it down most, and ${DOMAINS[thin].short.toLowerCase()} has the least data. The tick marks ${LIKELY}%.`;
+  $('#ring-note').textContent = `Projected NCE score ${pm.score} (range ${pm.scoreLo} to ${pm.scoreHi}) against an estimated passing line of ${PASS_SCORE}. Built from all ${pm.n.toLocaleString()} answers, with harder questions counting more, each domain counted by its NCE share, and Practice NCE answers counting 1.5 times. ${DOMAINS[drag].short} pulls it down most.`;
 
   $('#weak-topics').innerHTML = HOME.weak.map(t => `
     <a class="wt${t.acc < THRESHOLD ? ' weak' : ''}" href="#lesson/${t.lesson}">
@@ -915,9 +1328,9 @@ function renderHome() {
 
   drawTrend(tr);
 
-  const mine = store.mocks.slice().reverse().map(m => ({ kind: MOCKS[m.kind || 'nce'].label, date: new Date(m.at), score: m.score, n: mockCount(m.kind || 'nce') }));
+  const mine = store.mocks.slice().reverse().map(m => ({ kind: MOCKS[m.kind || 'nce'].label, date: new Date(m.at), score: m.score, cat: m.kind === 'cat', pass: m.pass }));
   const rows = mine.concat(HOME.mocks.map(m => ({ ...m, date: new Date(m.date) }))).slice(0, 5);
-  $('#mock-list').innerHTML = rows.map(m => `<div class="kv mk"><span class="k">${m.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}<b>${esc(m.kind)}</b></span><span class="v num"${m.score < THRESHOLD ? ' style="color:var(--amber)"' : ''}>${m.score}%</span></div>`).join('');
+  $('#mock-list').innerHTML = rows.map(m => `<div class="kv mk"><span class="k">${m.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}<b>${esc(m.kind)}</b></span>${m.cat ? `<span class="v"${m.pass ? '' : ' style="color:var(--amber)"'}>${m.pass ? 'Pass' : 'Fail'}</span>` : `<span class="v num"${m.score < THRESHOLD ? ' style="color:var(--amber)"' : ''}>${m.score}%</span>`}</div>`).join('');
 
   const days = HOME.activity, today = new Date();
   $('#activity').innerHTML = `<div class="act" role="list">${days.map((m, i) => {
@@ -1245,7 +1658,8 @@ const MOCKS = {
     note: 'The real SEE is 240 questions in up to 4 hours. A full-length mock comes once the question bank is large enough.' },
   nce: { label: 'Mock NCE', per: { bs: 2, eq: 3, gp: 2, sp: 3 }, mins: 15,
     lead: 'A short timed sample that behaves like the board exam: one question at a time, and no feedback until the end.',
-    note: 'The real NCE is computer-adaptive: 100 to 170 questions in up to 3 hours. A full-length mock comes once the question bank is large enough.' }
+    note: 'For the full adaptive exam, 100 to 170 questions in up to 3 hours, take the Practice NCE.' },
+  cat: { label: 'Practice NCE', per: {} }
 };
 const mockCount = k => Object.values(MOCKS[k].per).reduce((a, b) => a + b, 0);
 
@@ -1297,7 +1711,7 @@ function renderQotd() {
   if (calc && !done) calc.addEventListener('input', () => { state.pick = calc.value; save(); $('#qd-check').disabled = !hasPick(calc.value); });
   const chk = $('#qd-check');
   if (chk) chk.addEventListener('click', () => {
-    state.done = true; store.answered++; const ok = isCorrect(item, state.pick); if (ok) store.correct++; logAnswer(item.dom, ok, false); save(); renderQotd();
+    state.done = true; store.answered++; const ok = isCorrect(item, state.pick); if (ok) store.correct++; logAnswer(q.dom, ok, false, q.b); save(); renderQotd();
   });
 }
 
@@ -1329,24 +1743,27 @@ function renderQuestions(open) {
   const rows = [
     { k: 'practice', label: 'Tutor mode', name: 'Practice Questions', meta: `${QS.length} questions · 5 sets` },
     { k: 'see', label: 'Timed', name: 'Mock SEE', meta: `${mockCount('see')} questions · ${MOCKS.see.mins} min` },
-    { k: 'nce', label: 'Timed', name: 'Mock NCE', meta: `${mockCount('nce')} questions · ${MOCKS.nce.mins} min` }
+    { k: 'nce', label: 'Timed', name: 'Mock NCE', meta: `${mockCount('nce')} questions · ${MOCKS.nce.mins} min` },
+    { k: 'cat', label: 'Adaptive', name: 'Practice NCE', meta: cat && !cat.done ? `In progress · ${fmtHMS(catLeft())} left` : '100 to 170 questions · 3 hours' }
   ];
   $('#q-list').innerHTML = rows.map(r => {
     const isOpen = r.k === open;
     let inner = '';
     if (isOpen && r.k === 'practice') {
       const sets = [{ k: 'gaps', name: 'Gap set', sub: 'Mixed questions from your weakest domains', n: QS.filter(q => q.dom === 'eq' || q.dom === 'sp').length }]
-        .concat(ORDER.map(k => ({ k, name: DOMAINS[k].name, sub: [...new Set(QS.filter(q => q.dom === k).map(q => q.topic))].join(', '), n: QS.filter(q => q.dom === k).length })));
+        .concat(ORDER.map(k => ({ k, name: DOMAINS[k].name, sub: (t => t.slice(0, 5).join(', ') + (t.length > 5 ? `, and ${t.length - 5} more topics` : ''))([...new Set(QS.filter(q => q.dom === k).map(q => q.topic))]), n: QS.filter(q => q.dom === k).length })));
       inner = `<div class="secs">${sets.map(s => `<div class="srow"><a class="shit" href="#practice/${s.k}">
         <span class="sname">${esc(s.name)}<small>${esc(s.sub)}</small></span><span class="dc">${Math.min(6, s.n)} questions</span><span class="go" aria-hidden="true">Start</span></a></div>`).join('')}
         <p class="note">Tutor mode shows the answer and explanation after each question. Every item is written for Ether Education, not taken from a textbook or the NCE.</p></div>`;
-    } else if (isOpen) inner = `<div class="secs">${mockPanel(r.k)}</div>`;
+    } else if (isOpen && r.k === 'cat') inner = `<div class="secs">${catPanel()}</div>`;
+    else if (isOpen) inner = `<div class="secs">${mockPanel(r.k)}</div>`;
     return `<section class="drow${isOpen ? ' open' : ''}">
       <a class="dhit" href="#questions${isOpen ? '' : '/' + r.k}" aria-expanded="${isOpen}">
         <span class="dn">${r.label}</span><span class="dname">${r.name}</span><span class="dc">${r.meta}</span>${CHEV}
       </a>${inner}</section>`;
   }).join('');
   $('#q-list').querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => startMock(b.dataset.start)));
+  $('#q-list').querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', startCat));
 }
 
 /* ---------- Runner (practice and mock) ---------- */
@@ -1448,7 +1865,7 @@ function drawRun() {
   }
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
   on('check', () => {
-    run.locked[i] = true; store.answered++; const ok = isCorrect(item, run.picks[i]); if (ok) store.correct++; logAnswer(item.dom, ok, false); save();
+    run.locked[i] = true; store.answered++; const ok = isCorrect(item, run.picks[i]); if (ok) store.correct++; logAnswer(item.q.dom, ok, false, item.q.b); save();
     drawRun(); const nx = $('#next'); if (nx) nx.focus();
   });
   on('next', () => { if (last) drawPracticeResults(); else { run.i++; drawRun(); $('#stem').focus?.(); window.scrollTo(0, 0); } });
@@ -1489,7 +1906,7 @@ function finishMock(timedOut) {
   stopRun();
   const n = run.items.length, c = run.items.filter((it, k) => isCorrect(it, run.picks[k])).length;
   store.answered += run.locked.filter(Boolean).length; store.correct += c;
-  run.items.forEach((it, k) => { if (run.locked[k]) logAnswer(it.dom, isCorrect(it, run.picks[k]), run.kind === 'nce'); });
+  run.items.forEach((it, k) => { if (run.locked[k]) logAnswer(it.q.dom, isCorrect(it, run.picks[k]), false, it.q.b); });
   store.mocks.push({ kind: run.kind, score: Math.round(c / n * 100), at: Date.now() }); save();
   run.done = { c, n, timedOut, secs: Math.min(run.limit, Math.floor((Date.now() - run.start) / 1000)) };
   location.hash = '#mock/results';
@@ -1517,7 +1934,7 @@ function renderProfile() {
   const baseAns = 1284, baseCor = 847;
   const ans = baseAns + store.answered, cor = baseCor + store.correct;
   const finished = ALL_LESSONS.filter(isDone).length;
-  const lm = store.mocks[store.mocks.length - 1], lastMock = lm ? `${MOCKS[lm.kind || 'nce'].label}, ${lm.score}%` : 'None yet';
+  const lm = store.mocks[store.mocks.length - 1], lastMock = lm ? `${MOCKS[lm.kind || 'nce'].label}, ${lm.kind === 'cat' ? (lm.pass ? 'Pass' : 'Fail') : lm.score + '%'}` : 'None yet';
   $('#prof-about').innerHTML = kv(PROFILE_ABOUT);
   $('#prof-record').innerHTML = kv([
     ['Pass likelihood', (pm => `${pm.label}, ${pm.p}%`)(passModel(currentHistory()))], ['Questions answered', ans.toLocaleString()], ['Overall accuracy', Math.round(cor / ans * 100) + '%'],
@@ -1548,6 +1965,12 @@ function route() {
       else if (b === 'results' && run && run.done) { show('run'); drawMockResults(); }
       else { history.replaceState(null, '', '#questions/nce'); renderQuestions('nce'); show('questions'); }
       break;
+    case 'cat':
+      setNav('questions');
+      if (b === 'run' && cat && !cat.done) { show('run'); runCatTimer(); drawCat(); }
+      else if (b === 'results' && cat && cat.done) { show('run'); drawCatResults(); }
+      else { history.replaceState(null, '', '#questions/cat'); renderQuestions('cat'); show('questions'); }
+      break;
     case 'profile': setNav('profile'); renderProfile(); show('profile'); break;
     default: setNav('home'); renderHome(); show('home');
   }
@@ -1555,7 +1978,7 @@ function route() {
 window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', e => { if (run && run.mode === 'mock' && !run.done) { e.preventDefault(); e.returnValue = ''; } });
 $('#reset').addEventListener('click', () => {
-  store.answered = 0; store.correct = 0; store.byDom = {}; store.mocks = []; store.lessons = []; save(); route();
+  store.answered = 0; store.correct = 0; store.live = {}; cat = null; catSave(); store.mocks = []; store.lessons = []; save(); route();
 });
 route();
 </script>
