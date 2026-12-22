@@ -93,6 +93,12 @@ button{font:inherit;color:inherit}
 .ring .readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .ring .num{font-family:var(--display);font-size:160px;line-height:0.9;font-variant-numeric:tabular-nums}
 .ring .sub{font-size:15px;color:var(--ink-2)}
+.ring .band{fill:none;stroke:var(--steel);stroke-opacity:.28;stroke-width:9;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .8s cubic-bezier(.2,.7,.2,1)}
+.ring .verdict{font-family:var(--display);font-size:44px;line-height:1;letter-spacing:0.04em}
+.ring .verdict.warn{color:var(--amber)}
+.ring .pct{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+.ring .eyebrow{font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-2)}
+.ring-fine{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2);max-width:320px}
 .plan{margin:0;font-size:17px;line-height:1.5;color:rgba(255,255,255,0.9);max-width:360px;text-wrap:pretty}
 .begin{margin-top:auto;width:280px;min-height:54px;font-size:17px;letter-spacing:0.24em}
 .lesson{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;padding:20px 0;border-top:1px solid var(--rule);text-decoration:none;color:inherit}
@@ -146,12 +152,14 @@ a.lrow:hover .t{color:var(--steel-text)}
 .chart .lab{fill:rgba(255,255,255,0.72);font-size:12px;font-family:var(--text)}
 .chart .goal{stroke:rgba(255,255,255,0.55);stroke-width:1;stroke-dasharray:4 5}
 .chart .goal-lab{fill:rgba(255,255,255,0.85)}
+.chart .zone{stroke:rgba(255,255,255,0.4);stroke-width:1;stroke-dasharray:4 5}
+.chart .rng{fill:var(--steel);fill-opacity:.16;stroke:none}
 .chart .line{fill:none;stroke:var(--steel);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart .end,.chart .dot{fill:var(--steel);stroke:var(--bg);stroke-width:2}
 .chart .end-lab{fill:#fff;font-size:14px}
 .chart .cross{stroke:rgba(255,255,255,0.3);stroke-width:1}
 .chart .hit{fill:transparent;cursor:crosshair}
-.tip{position:absolute;pointer-events:none;width:120px;padding:8px 12px;background:oklch(0.25 0.02 238);border:1px solid var(--rule);border-radius:4px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.tip{position:absolute;pointer-events:none;width:150px;padding:8px 12px;background:oklch(0.25 0.02 238);border:1px solid var(--rule);border-radius:4px;font-size:13px;display:flex;flex-direction:column;gap:2px}
 .tip span{color:var(--ink-2)}
 .tip b{font-family:var(--display);font-weight:400;font-size:22px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -403,6 +411,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .big{font-size:96px}
   .ring{width:300px;height:300px}
   .ring .num{font-size:120px}
+  .ring .verdict{font-size:32px}
+  .ring .band{stroke-width:7}
   .center h1,.page-head h1,.mock-intro h1{font-size:28px}
   .lede h1{font-size:27px}
   .vap,.decel{grid-template-columns:minmax(0,1fr);gap:24px}
@@ -416,7 +426,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .crumb{margin-bottom:-12px}
 }
 @media (prefers-reduced-motion:reduce){
-  .ring .fill,.bar i,.progress i,.pp i{transition:none}
+  .ring .fill,.ring .band,.bar i,.progress i,.pp i{transition:none}
 }
 </style>
 </head>
@@ -438,19 +448,23 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
       <div id="domains"></div>
       <span class="note">Last 30 days. Amber is under 70%.</span>
     </section>
-    <section class="col center" aria-label="Readiness">
-      <div class="ring" role="img" id="ring" aria-label="Readiness 68 of 100, goal 75">
+    <section class="col center" aria-label="Pass likelihood">
+      <div class="ring" role="img" id="ring" aria-label="Pass likelihood">
         <svg viewBox="0 0 220 220" aria-hidden="true">
           <circle class="track" cx="110" cy="110" r="92"></circle>
+          <circle class="band" id="ring-band" cx="110" cy="110" r="92" style="stroke-dasharray:0 578.1"></circle>
           <circle class="fill" id="ring-fill" cx="110" cy="110" r="92" style="stroke-dasharray:0 578.1"></circle>
-          <line class="tick" x1="8" y1="110" x2="28" y2="110"></line>
+          <line class="tick" id="ring-tick" x1="110" y1="8" x2="110" y2="28"></line>
         </svg>
         <div class="readout">
-          <span class="num" id="readiness">68</span>
-          <span class="sub">readiness, goal 75</span>
+          <span class="eyebrow">Pass likelihood</span>
+          <span class="verdict" id="verdict"></span>
+          <span class="pct" id="pass-pct"></span>
+          <span class="sub" id="pass-range"></span>
         </div>
       </div>
       <p class="ring-note" id="ring-note"></p>
+      <p class="ring-fine">Estimate only. The passing line is our best guess until students report their real NCE results.</p>
     </section>
     <section class="col" aria-labelledby="weak-h">
       <h2 class="col-head" id="weak-h">Weakest Topics</h2>
@@ -461,7 +475,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <div class="statrow" id="statrow"></div>
 
     <section class="col trend" aria-labelledby="trend-h">
-      <h2 class="col-head" id="trend-h">Readiness, Last 10 Weeks</h2>
+      <h2 class="col-head" id="trend-h">Pass Likelihood, Last 10 Weeks</h2>
       <div class="chart" id="trend"></div>
     </section>
     <section class="col" aria-labelledby="mocks-h">
@@ -610,14 +624,15 @@ const qById = id => QS.find(q => q.id === id);
 
 const PROFILE_ABOUT = [
   ['Credential', 'SRNA'], ['Program', 'Nurse anesthesia, DNP'], ['Cohort', 'Class of 2027'],
-  ['NCE date', 'Tue, Dec 29, 2026'], ['Readiness goal', '75'], ['Daily study target', '20 min']
+  ['NCE date', 'Tue, Dec 29, 2026'], ['Daily study target', '20 min']
 ];
 const NCE_DATE = new Date('2026-12-29T09:00:00');
 
 /* ---------- Stored progress (this browser only) ---------- */
 const KEY = 'ether-education-v1';
 const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-store.answered ??= 0; store.correct ??= 0; store.mocks ??= []; store.lessons ??= [];
+store.answered ??= 0; store.byDom ??= {}; store.correct ??= 0; store.mocks ??= []; store.lessons ??= [];
+const logAnswer = (dom, ok, mock) => { const d = store.byDom[dom] ??= {}; const [n, c] = mock ? ['mn', 'mc'] : ['n', 'c']; d[n] = (d[n] || 0) + 1; if (ok) d[c] = (d[c] || 0) + 1; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 
 // NCE content outline (NBCRNA, 2025-2026), one lesson per numbered topic.
@@ -802,10 +817,72 @@ const THUMBS = {
 };
 const thumb = id => `<span class="thumb" style="color:var(--steel)">${THUMBS[id] || ''}</span>`;
 
+/* ---------- Pass likelihood model ---------- */
+// NCE share of each domain. Placeholder until confirmed: the content outline PDF gives 20/20/35/25 in one place and an even 25% in another.
+const DOM_WEIGHT = { bs: 0.20, eq: 0.20, gp: 0.35, sp: 0.25 };
+// Sample answer history: answers grouped by item difficulty (b, in logits; -1 easy, 0 medium, 1 hard).
+// mock: true means timed Mock NCE answers, which count 1.5 times.
+const HISTORY = {
+  bs: [{ b: -1, n: 110, c: 99 }, { b: 0, n: 160, c: 124 }, { b: 1, n: 80, c: 47 }, { b: 0.3, n: 30, c: 18, mock: true }],
+  eq: [{ b: -1, n: 70, c: 51 }, { b: 0, n: 110, c: 54 }, { b: 1, n: 55, c: 17 }, { b: 0.3, n: 25, c: 11, mock: true }],
+  gp: [{ b: -1, n: 115, c: 98 }, { b: 0, n: 175, c: 120 }, { b: 1, n: 75, c: 36 }, { b: 0.3, n: 35, c: 20, mock: true }],
+  sp: [{ b: -1, n: 62, c: 51 }, { b: 0, n: 110, c: 66 }, { b: 1, n: 52, c: 23 }, { b: 0.3, n: 20, c: 12, mock: true }]
+};
+const PASS_CUT = 0.45;     // ability needed to pass, in logits. A best guess until real NCE results calibrate it.
+const EXAM_NOISE = 0.35;   // day-of-exam spread in logits (one exam form, one sitting)
+const MOCK_WEIGHT = 1.5;
+const LIKELY = 70, BORDER = 40;
+const sigm = z => 1 / (1 + Math.exp(-z));
+const phi = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+// Rasch ability per domain: maximum a posteriori with a N(0, 1) prior, so a domain with few answers stays near average and carries a wide error.
+function domainAbility(groups) {
+  let th = 0, info = 1;
+  for (let k = 0; k < 25; k++) {
+    let g = -th; info = 1;
+    groups.forEach(q => { const w = q.mock ? MOCK_WEIGHT : 1, p = sigm(th - q.b); g += w * (q.c - q.n * p); info += w * q.n * p * (1 - p); });
+    th += g / info; if (Math.abs(g / info) < 1e-6) break;
+  }
+  return { th, se: 1 / Math.sqrt(info), n: groups.reduce((s, q) => s + q.n, 0) };
+}
+function liveGroups(k) {
+  const d = (store.byDom || {})[k] || {};
+  return [{ b: 0, n: d.n || 0, c: d.c || 0 }, { b: 0.3, n: d.mn || 0, c: d.mc || 0, mock: true }].filter(q => q.n);
+}
+function passModel(hist) {
+  const doms = {};
+  let th = 0, v = 0;
+  ORDER.forEach(k => { const a = domainAbility(hist[k]); doms[k] = a; th += DOM_WEIGHT[k] * a.th; v += (DOM_WEIGHT[k] * a.se) ** 2; });
+  const se = Math.sqrt(v), at = t => Math.round(100 * phi((t - PASS_CUT) / Math.sqrt(se * se + EXAM_NOISE ** 2)));
+  const p = at(th), lo = at(th - 1.28 * se), hi = at(th + 1.28 * se);
+  const label = p >= LIKELY ? 'Likely' : p >= BORDER ? 'Borderline' : 'Not yet';
+  const n = ORDER.reduce((s, k) => s + doms[k].n, 0);
+  return { p, lo, hi, label, doms, n, se };
+}
+const currentHistory = () => Object.fromEntries(ORDER.map(k => [k, HISTORY[k].concat(liveGroups(k))]));
+// Weekly snapshots for the trend: earlier weeks had fewer answers and lower accuracy (sample data).
+function passTrend(weeks = 10) {
+  const out = [];
+  for (let i = 0; i < weeks - 1; i++) {
+    const back = weeks - 1 - i, f = 0.25 + 0.75 * i / (weeks - 1);
+    out.push(passModel(Object.fromEntries(ORDER.map(k => [k, HISTORY[k].map(q => {
+      const n = Math.max(1, Math.round(q.n * f));
+      return { ...q, n, c: Math.max(0, Math.round(n * (q.c / q.n - 0.012 * back))) };
+    })]))));
+  }
+  out.push(passModel(currentHistory()));
+  return out;
+}
+
 /* ---------- Home ---------- */
 function renderHome() {
-  const readiness = 68, goal = 75;
-  $('#readiness').textContent = readiness;
+  const pm = passModel(currentHistory()), warn = pm.label !== 'Likely';
+  $('#verdict').textContent = pm.label; $('#verdict').classList.toggle('warn', warn);
+  $('#pass-pct').textContent = `${pm.p}% chance`;
+  $('#pass-range').textContent = `Range ${pm.lo} to ${pm.hi}%`;
+  $('#ring').setAttribute('aria-label', `Pass likelihood: ${pm.label}. ${pm.p} percent chance, range ${pm.lo} to ${pm.hi} percent. Estimate.`);
+  const ta = 2 * Math.PI * LIKELY / 100, tk = $('#ring-tick');
+  tk.setAttribute('x1', 110 + 82 * Math.sin(ta)); tk.setAttribute('y1', 110 - 82 * Math.cos(ta));
+  tk.setAttribute('x2', 110 + 102 * Math.sin(ta)); tk.setAttribute('y2', 110 - 102 * Math.cos(ta));
   const doms = ORDER.map(k => ({ k, ...DOMAINS[k] })).sort((a, b) => a.accuracy - b.accuracy);
   $('#domains').innerHTML = doms.map(d => {
     const weak = d.accuracy < THRESHOLD;
@@ -815,8 +892,9 @@ function renderHome() {
       <div class="bar"><i data-w="${d.accuracy}"></i></div>
     </div>`;
   }).join('');
-  const wk = HOME.trend, delta = wk[wk.length - 1] - wk[wk.length - 5];
-  $('#ring-note').textContent = `Up ${delta} points in the last 4 weeks. ${goal - readiness} points to your goal.`;
+  const tr = passTrend(), drag = ORDER.slice().sort((a, b) => DOM_WEIGHT[a] * pm.doms[a].th - DOM_WEIGHT[b] * pm.doms[b].th)[0];
+  const thin = ORDER.slice().sort((a, b) => pm.doms[b].se - pm.doms[a].se)[0];
+  $('#ring-note').textContent = `Built from all ${pm.n.toLocaleString()} answers. Hard questions count more than easy ones, each domain counts by its share of the NCE, and Mock NCE answers count 1.5 times. ${DOMAINS[drag].short} pulls it down most, and ${DOMAINS[thin].short.toLowerCase()} has the least data. The tick marks ${LIKELY}%.`;
 
   $('#weak-topics').innerHTML = HOME.weak.map(t => `
     <a class="wt${t.acc < THRESHOLD ? ' weak' : ''}" href="#lesson/${t.lesson}">
@@ -835,7 +913,7 @@ function renderHome() {
   ];
   $('#statrow').innerHTML = stats.map(([k, v, sub]) => `<div class="stat"><span class="sk">${k}</span><span class="sv">${v}</span><span class="ss">${sub}</span></div>`).join('');
 
-  drawTrend(goal);
+  drawTrend(tr);
 
   const mine = store.mocks.slice().reverse().map(m => ({ kind: MOCKS[m.kind || 'nce'].label, date: new Date(m.at), score: m.score, n: mockCount(m.kind || 'nce') }));
   const rows = mine.concat(HOME.mocks.map(m => ({ ...m, date: new Date(m.date) }))).slice(0, 5);
@@ -851,49 +929,51 @@ function renderHome() {
   <div class="act-key"><span>${days.filter(Boolean).length} of 28 days</span><span class="keys">None <i class="ac l0"></i><i class="ac l1"></i><i class="ac l2"></i><i class="ac l3"></i> 30+ min</span></div>`;
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    $('#ring-fill').style.strokeDasharray = (C * readiness / 100).toFixed(1) + ' ' + C.toFixed(1);
+    $('#ring-fill').style.strokeDasharray = (C * pm.p / 100).toFixed(1) + ' ' + C.toFixed(1);
+    $('#ring-band').style.strokeDasharray = `0 ${(C * pm.lo / 100).toFixed(1)} ${(C * (pm.hi - pm.lo) / 100).toFixed(1)} ${C.toFixed(1)}`;
   }));
   animateBars($('#view-home'));
 }
-function drawTrend(goal) {
-  const vals = HOME.trend, n = vals.length, W = 720, H = 240, L = 36, R = 16, T = 16, B = 30;
-  const lo = 40, hi = 80, x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (hi - v) / (hi - lo);
+function drawTrend(tr) {
+  const vals = tr.map(t => t.p), n = vals.length, W = 720, H = 240, L = 36, R = 16, T = 16, B = 30;
+  const lo = 0, hi = 100, x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (hi - v) / (hi - lo);
   const today = new Date();
   const lab = i => { const d = new Date(today); d.setDate(today.getDate() - 7 * (n - 1 - i)); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
   let g = '';
-  [40, 50, 60, 70, 80].forEach(v => { g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="lab" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; });
+  [0, 25, 50, 75, 100].forEach(v => { g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="lab" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`; });
   [0, Math.floor((n - 1) / 2), n - 1].forEach(i => { g += `<text class="lab" x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${lab(i)}</text>`; });
+  [[LIKELY, 'Likely'], [BORDER, 'Borderline']].forEach(([v, t]) => { g += `<line class="zone" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="lab goal-lab" x="${L + 8}" y="${y(v) - 7}">${t} from ${v}%</text>`; });
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const band = tr.map((t, i) => `${x(i).toFixed(1)},${y(t.hi).toFixed(1)}`).concat(tr.map((t, i) => `${x(i).toFixed(1)},${y(t.lo).toFixed(1)}`).reverse()).join(' ');
+  const last = tr[n - 1];
   $('#trend').innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Readiness by week, from ${vals[0]} to ${vals[n - 1]}. Goal ${goal}.">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass likelihood by week, from ${vals[0]} to ${vals[n - 1]} percent. The shaded range narrows as more questions are answered.">
       ${g}
-      <line class="goal" x1="${L}" x2="${W - R}" y1="${y(goal)}" y2="${y(goal)}"/>
-      <text class="lab goal-lab" x="${W - R}" y="${y(goal) - 7}" text-anchor="end">Goal ${goal}</text>
+      <polygon class="rng" points="${band}"/>
       <polyline class="line" points="${pts}"/>
       <circle class="end" cx="${x(n - 1)}" cy="${y(vals[n - 1])}" r="4.5"/>
-      <text class="lab end-lab" x="${x(n - 1) - 10}" y="${y(vals[n - 1]) + 18}" text-anchor="end">${vals[n - 1]}</text>
+      <text class="lab end-lab" x="${x(n - 1) - 10}" y="${y(vals[n - 1]) + 22}" text-anchor="end">${last.p}%, ${last.label}</text>
       <line class="cross" id="tr-cross" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>
       <circle class="dot" id="tr-dot" r="4.5" visibility="hidden"/>
       ${vals.map((v, i) => `<rect class="hit" data-i="${i}" x="${x(i) - (W - L - R) / (n - 1) / 2}" y="${T}" width="${(W - L - R) / (n - 1)}" height="${H - T - B}"/>`).join('')}
     </svg>
     <div class="tip" id="tr-tip" hidden></div>
-    <table class="sr-only"><caption>Readiness by week</caption><tr><th>Week of</th><th>Readiness</th></tr>${vals.map((v, i) => `<tr><td>${lab(i)}</td><td>${v}</td></tr>`).join('')}</table>`;
+    <table class="sr-only"><caption>Pass likelihood by week</caption><tr><th>Week of</th><th>Estimate</th><th>Range</th><th>Status</th></tr>${tr.map((t, i) => `<tr><td>${lab(i)}</td><td>${t.p}%</td><td>${t.lo} to ${t.hi}%</td><td>${t.label}</td></tr>`).join('')}</table>`;
   const svg = $('#trend svg'), tip = $('#tr-tip'), cross = $('#tr-cross'), dot = $('#tr-dot');
   svg.querySelectorAll('.hit').forEach(r => {
     r.addEventListener('mouseenter', () => {
       const i = +r.dataset.i, cx = x(i), cy = y(vals[i]);
       cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
       dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('visibility', 'visible');
-      tip.innerHTML = `<span>Week of ${lab(i)}</span><b>${vals[i]}</b>`; tip.hidden = false;
+      tip.innerHTML = `<span>Week of ${lab(i)}</span><b>${vals[i]}%</b><span>${tr[i].label}, ${tr[i].lo} to ${tr[i].hi}%</span>`; tip.hidden = false;
       const box = svg.getBoundingClientRect(), sc = box.width / W;
-      tip.style.left = Math.min(box.width - 120, Math.max(0, cx * sc - 60)) + 'px';
-      tip.style.top = Math.max(0, cy * sc - 64) + 'px';
+      tip.style.left = Math.min(box.width - 150, Math.max(0, cx * sc - 75)) + 'px';
+      tip.style.top = Math.max(0, cy * sc - 84) + 'px';
     });
   });
   svg.addEventListener('mouseleave', () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); });
 }
 const HOME = {
-  trend: [51, 53, 55, 56, 58, 61, 62, 64, 66, 68],
   streak: 9,
   weak: [
     { topic: 'Vaporizers', dom: 'eq', acc: 41, n: 34, lesson: 'vapor' },
@@ -1217,7 +1297,7 @@ function renderQotd() {
   if (calc && !done) calc.addEventListener('input', () => { state.pick = calc.value; save(); $('#qd-check').disabled = !hasPick(calc.value); });
   const chk = $('#qd-check');
   if (chk) chk.addEventListener('click', () => {
-    state.done = true; store.answered++; if (isCorrect(item, state.pick)) store.correct++; save(); renderQotd();
+    state.done = true; store.answered++; const ok = isCorrect(item, state.pick); if (ok) store.correct++; logAnswer(item.dom, ok, false); save(); renderQotd();
   });
 }
 
@@ -1368,7 +1448,7 @@ function drawRun() {
   }
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
   on('check', () => {
-    run.locked[i] = true; store.answered++; if (isCorrect(item, run.picks[i])) store.correct++; save();
+    run.locked[i] = true; store.answered++; const ok = isCorrect(item, run.picks[i]); if (ok) store.correct++; logAnswer(item.dom, ok, false); save();
     drawRun(); const nx = $('#next'); if (nx) nx.focus();
   });
   on('next', () => { if (last) drawPracticeResults(); else { run.i++; drawRun(); $('#stem').focus?.(); window.scrollTo(0, 0); } });
@@ -1409,6 +1489,7 @@ function finishMock(timedOut) {
   stopRun();
   const n = run.items.length, c = run.items.filter((it, k) => isCorrect(it, run.picks[k])).length;
   store.answered += run.locked.filter(Boolean).length; store.correct += c;
+  run.items.forEach((it, k) => { if (run.locked[k]) logAnswer(it.dom, isCorrect(it, run.picks[k]), run.kind === 'nce'); });
   store.mocks.push({ kind: run.kind, score: Math.round(c / n * 100), at: Date.now() }); save();
   run.done = { c, n, timedOut, secs: Math.min(run.limit, Math.floor((Date.now() - run.start) / 1000)) };
   location.hash = '#mock/results';
@@ -1439,7 +1520,7 @@ function renderProfile() {
   const lm = store.mocks[store.mocks.length - 1], lastMock = lm ? `${MOCKS[lm.kind || 'nce'].label}, ${lm.score}%` : 'None yet';
   $('#prof-about').innerHTML = kv(PROFILE_ABOUT);
   $('#prof-record').innerHTML = kv([
-    ['Readiness now', '68'], ['Questions answered', ans.toLocaleString()], ['Overall accuracy', Math.round(cor / ans * 100) + '%'],
+    ['Pass likelihood', (pm => `${pm.label}, ${pm.p}%`)(passModel(currentHistory()))], ['Questions answered', ans.toLocaleString()], ['Overall accuracy', Math.round(cor / ans * 100) + '%'],
     ['Lessons finished', `${finished} of ${ALL_LESSONS.length}`], ['Last mock', lastMock]
   ]);
 }
@@ -1474,7 +1555,7 @@ function route() {
 window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', e => { if (run && run.mode === 'mock' && !run.done) { e.preventDefault(); e.returnValue = ''; } });
 $('#reset').addEventListener('click', () => {
-  store.answered = 0; store.correct = 0; store.mocks = []; store.lessons = []; save(); route();
+  store.answered = 0; store.correct = 0; store.byDom = {}; store.mocks = []; store.lessons = []; save(); route();
 });
 route();
 </script>
