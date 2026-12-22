@@ -92,13 +92,18 @@ button{font:inherit;color:inherit}
 .ring .tick{stroke:var(--ink);stroke-width:1.5}
 .ring .readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .ring .num{font-family:var(--display);font-size:160px;line-height:0.9;font-variant-numeric:tabular-nums}
+.ring .num small{font-size:0.35em;margin-left:4px}
 .ring .sub{font-size:15px;color:var(--ink-2)}
 .ring .band{fill:none;stroke:var(--steel);stroke-opacity:.28;stroke-width:9;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .8s cubic-bezier(.2,.7,.2,1)}
 .ring .verdict{font-family:var(--display);font-size:44px;line-height:1;letter-spacing:0.04em}
 .ring .verdict.warn{color:var(--amber)}
 .ring .pct{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
 .ring .eyebrow{font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-2)}
-.ring-fine{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2);max-width:320px}
+.pinfo{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px}
+.ibtn{width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);background:none;color:var(--ink-2);font-family:Georgia,serif;font-style:italic;font-size:14px;line-height:1;cursor:pointer;transition:color .15s ease,border-color .15s ease}
+.ibtn:hover,.ibtn[aria-expanded="true"]{color:#fff;border-color:var(--steel)}
+.pinfo-body{font-size:14px;line-height:1.55;color:var(--ink-2);text-align:left;border-top:1px solid var(--rule);padding-top:12px}
+.pinfo-body p{margin:0 0 10px}
 .plan{margin:0;font-size:17px;line-height:1.5;color:rgba(255,255,255,0.9);max-width:360px;text-wrap:pretty}
 .begin{margin-top:auto;width:280px;min-height:54px;font-size:17px;letter-spacing:0.24em}
 .lesson{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;padding:20px 0;border-top:1px solid var(--rule);text-decoration:none;color:inherit}
@@ -454,19 +459,20 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
       <div class="ring" role="img" id="ring" aria-label="Pass likelihood">
         <svg viewBox="0 0 220 220" aria-hidden="true">
           <circle class="track" cx="110" cy="110" r="92"></circle>
-          <circle class="band" id="ring-band" cx="110" cy="110" r="92" style="stroke-dasharray:0 578.1"></circle>
           <circle class="fill" id="ring-fill" cx="110" cy="110" r="92" style="stroke-dasharray:0 578.1"></circle>
-          <line class="tick" id="ring-tick" x1="110" y1="8" x2="110" y2="28"></line>
         </svg>
         <div class="readout">
-          <span class="eyebrow">Pass likelihood</span>
-          <span class="verdict" id="verdict"></span>
-          <span class="pct" id="pass-pct"></span>
-          <span class="sub" id="pass-range"></span>
+          <span class="num" id="pass-pct"></span>
+          <span class="sub">chance to pass the NCE</span>
         </div>
       </div>
-      <p class="ring-note" id="ring-note"></p>
-      <p class="ring-fine">Calibrated to NBCRNA's 2025 NCE report: 3,294 first-time candidates averaged 497 (SD 42) and 90.5% passed. NBCRNA doesn't publish the cut score, so the line is inferred from those figures. It's an estimate until students report real results.</p>
+      <div class="pinfo">
+        <button type="button" class="ibtn" id="pinfo-btn" aria-expanded="false" aria-controls="pinfo" aria-label="How this is estimated">i</button>
+        <div class="pinfo-body" id="pinfo" hidden>
+          <p id="ring-note"></p>
+          <p>Calibrated to NBCRNA's 2025 NCE report: 3,294 first-time candidates averaged 497 (SD 42) and 90.5% passed. NBCRNA doesn't publish the cut score, so the passing line is inferred from those figures. It's an estimate until students report real results.</p>
+        </div>
+      </div>
     </section>
     <section class="col" aria-labelledby="weak-h">
       <h2 class="col-head" id="weak-h">Weakest Topics</h2>
@@ -1290,13 +1296,11 @@ function catPanel() {
 /* ---------- Home ---------- */
 function renderHome() {
   const pm = passModel(currentHistory()), warn = pm.label !== 'Likely';
-  $('#verdict').textContent = pm.label; $('#verdict').classList.toggle('warn', warn);
-  $('#pass-pct').textContent = `${pm.p}% chance`;
-  $('#pass-range').textContent = `Range ${pm.lo} to ${pm.hi}%`;
-  $('#ring').setAttribute('aria-label', `Pass likelihood: ${pm.label}. ${pm.p} percent chance, range ${pm.lo} to ${pm.hi} percent. Estimate.`);
-  const ta = 2 * Math.PI * LIKELY / 100, tk = $('#ring-tick');
-  tk.setAttribute('x1', 110 + 82 * Math.sin(ta)); tk.setAttribute('y1', 110 - 82 * Math.cos(ta));
-  tk.setAttribute('x2', 110 + 102 * Math.sin(ta)); tk.setAttribute('y2', 110 - 102 * Math.cos(ta));
+  $('#pass-pct').innerHTML = `${pm.p}<small>%</small>`;
+  $('#pass-pct').style.color = warn ? 'var(--amber)' : '';
+  $('#ring').setAttribute('aria-label', `${pm.p} percent chance to pass the NCE. Estimate.`);
+  const ib = $('#pinfo-btn');
+  if (!ib.dataset.wired) { ib.dataset.wired = 1; ib.addEventListener('click', () => { const open = ib.getAttribute('aria-expanded') === 'true'; ib.setAttribute('aria-expanded', !open); $('#pinfo').hidden = open; }); }
   const doms = ORDER.map(k => ({ k, ...DOMAINS[k] })).sort((a, b) => a.accuracy - b.accuracy);
   $('#domains').innerHTML = doms.map(d => {
     const weak = d.accuracy < THRESHOLD;
@@ -1307,7 +1311,7 @@ function renderHome() {
     </div>`;
   }).join('');
   const tr = passTrend(), drag = ORDER.slice().sort((a, b) => DOM_WEIGHT[a] * pm.doms[a].th - DOM_WEIGHT[b] * pm.doms[b].th)[0];
-  $('#ring-note').textContent = `Projected NCE score ${pm.score} (range ${pm.scoreLo} to ${pm.scoreHi}) against an estimated passing line of ${PASS_SCORE}. Built from all ${pm.n.toLocaleString()} answers, with harder questions counting more, each domain counted by its NCE share, and Practice NCE answers counting 1.5 times. ${DOMAINS[drag].short} pulls it down most.`;
+  $('#ring-note').textContent = `${pm.label}: about ${pm.p}% (range ${pm.lo} to ${pm.hi}%). Projected NCE score ${pm.score} (range ${pm.scoreLo} to ${pm.scoreHi}) against an estimated passing line of ${PASS_SCORE}. Built from all ${pm.n.toLocaleString()} answers, with harder questions counting more, each domain counted by its NCE share, and Practice NCE answers counting 1.5 times. ${DOMAINS[drag].short} pulls it down most. Likely is ${LIKELY}% and up, Borderline ${BORDER} to ${LIKELY - 1}%, Not yet under ${BORDER}%.`;
 
   $('#weak-topics').innerHTML = HOME.weak.map(t => `
     <a class="wt${t.acc < THRESHOLD ? ' weak' : ''}" href="#lesson/${t.lesson}">
@@ -1343,7 +1347,6 @@ function renderHome() {
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
     $('#ring-fill').style.strokeDasharray = (C * pm.p / 100).toFixed(1) + ' ' + C.toFixed(1);
-    $('#ring-band').style.strokeDasharray = `0 ${(C * pm.lo / 100).toFixed(1)} ${(C * (pm.hi - pm.lo) / 100).toFixed(1)} ${C.toFixed(1)}`;
   }));
   animateBars($('#view-home'));
 }
