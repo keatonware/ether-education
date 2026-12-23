@@ -1,4 +1,4 @@
-# Ether Education
+# Cypher Anesthesia
 
 Clickable prototype of an NCE board-prep platform for student nurse anesthetists. Working name, sample data.
 
